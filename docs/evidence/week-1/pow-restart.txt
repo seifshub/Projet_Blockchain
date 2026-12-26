@@ -1,0 +1,33 @@
+== 1. Stop the verifier
+  verifier head before: "3 0xe5aba562f0d94431ab63e5a3f05c9bc8dac4c9ed12a710c42911a2fce39c5c84"
+verifier: stopping (PID 578)
+== 2. After 30 s without it, the two others kept producing blocks
+  university: block 8, peers 1
+  ministry: block 8, peers 1
+== 3. Restart the verifier
+verifier: started (PID 848), log /home/seif/diploma-network/pow/verifier/geth.log
+Ready. Check the network with: network/status.sh pow
+== 4. State 12 s later
+== university (P2P 30303, HTTP 8042)
+  admin.peers:
+    verifier  127.0.0.1:52902  static=false
+    ministry  127.0.0.1:45812  static=false
+  net.peerCount = 2
+  eth.blockNumber = 8
+== ministry (P2P 30304, HTTP 8043)
+  admin.peers:
+    verifier  127.0.0.1:58868  static=false
+    university  127.0.0.1:30303  static=true
+  net.peerCount = 2
+  eth.blockNumber = 8
+== verifier (P2P 30305, HTTP 8044)
+  admin.peers:
+    university  127.0.0.1:30303  static=true
+    ministry  127.0.0.1:30304  static=true
+  net.peerCount = 2
+  eth.blockNumber = 8
+== Same block on every node
+  university  block 8  0x03bce5f991285707747b60b7e8efa97bb37fdc7936ebc96b1bcffe060e0d67f3
+  ministry    block 8  0x03bce5f991285707747b60b7e8efa97bb37fdc7936ebc96b1bcffe060e0d67f3
+  verifier    block 8  0x03bce5f991285707747b60b7e8efa97bb37fdc7936ebc96b1bcffe060e0d67f3
+SYNCHRONISED

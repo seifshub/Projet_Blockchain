@@ -1,0 +1,8 @@
+== Disconnect university and verifier (admin.removePeer on both sides)
+true
+true
+  university peers: 1, verifier peers: 1
+== Reconnect with admin.addPeer from the university
+> admin.addPeer('enode://12cef27376ac12b7876b0e047424cd971c97f4c72b372877fec2e4103ee20731dd83f2237664d2821824a98610b8de38288f9aeecd06e313d3c47e58b136fb87@127.0.0.1:30305')
+true
+  university peers: 2, verifier peers: 2

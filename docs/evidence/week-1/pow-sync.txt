@@ -1,0 +1,24 @@
+$ bash network/status.sh pow
+== university (P2P 30303, HTTP 8042)
+  admin.peers:
+    verifier  127.0.0.1:45806  static=false
+    ministry  127.0.0.1:45812  static=false
+  net.peerCount = 2
+  eth.blockNumber = 3
+== ministry (P2P 30304, HTTP 8043)
+  admin.peers:
+    verifier  127.0.0.1:30305  static=true
+    university  127.0.0.1:30303  static=true
+  net.peerCount = 2
+  eth.blockNumber = 3
+== verifier (P2P 30305, HTTP 8044)
+  admin.peers:
+    university  127.0.0.1:30303  static=true
+    ministry  127.0.0.1:56058  static=false
+  net.peerCount = 2
+  eth.blockNumber = 3
+== Same block on every node
+  university  block 3  0xe5aba562f0d94431ab63e5a3f05c9bc8dac4c9ed12a710c42911a2fce39c5c84
+  ministry    block 3  0xe5aba562f0d94431ab63e5a3f05c9bc8dac4c9ed12a710c42911a2fce39c5c84
+  verifier    block 3  0xe5aba562f0d94431ab63e5a3f05c9bc8dac4c9ed12a710c42911a2fce39c5c84
+SYNCHRONISED
