@@ -1,0 +1,33 @@
+== 1. Stop the verifier (one of the three signers)
+  verifier head before: "14 0xa74bfc25bbde7f4e2874fa84e06607d9a90a148b9de7d7a033a9155975763883"
+verifier: stopping (PID 2487)
+== 2. After 30 s with two signers out of three
+  university: block 20, peers 1
+  ministry: block 20, peers 1
+== 3. Restart the verifier
+verifier: started (PID 2938), log /home/seif/diploma-network/poa/verifier/geth.log
+Ready. Check the network with: network/status.sh poa
+== 4. State 10 s later
+== university (P2P 30303, HTTP 8042)
+  admin.peers:
+    ministry  127.0.0.1:30304  static=true
+    verifier  127.0.0.1:35236  static=false
+  net.peerCount = 2
+  eth.blockNumber = 23
+== ministry (P2P 30304, HTTP 8043)
+  admin.peers:
+    verifier  127.0.0.1:58398  static=false
+    university  127.0.0.1:34212  static=false
+  net.peerCount = 2
+  eth.blockNumber = 23
+== verifier (P2P 30305, HTTP 8044)
+  admin.peers:
+    ministry  127.0.0.1:30304  static=true
+    university  127.0.0.1:30303  static=true
+  net.peerCount = 2
+  eth.blockNumber = 23
+== Same block on every node
+  university  block 23  0x1306474a24cd4a1219f02c49d04c4ae752dec51513c2cbb99d03be7c85f5263e
+  ministry    block 23  0x1306474a24cd4a1219f02c49d04c4ae752dec51513c2cbb99d03be7c85f5263e
+  verifier    block 23  0x1306474a24cd4a1219f02c49d04c4ae752dec51513c2cbb99d03be7c85f5263e
+SYNCHRONISED

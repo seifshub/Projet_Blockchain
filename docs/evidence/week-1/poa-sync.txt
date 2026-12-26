@@ -1,0 +1,37 @@
+$ bash network/status.sh poa
+== university (P2P 30303, HTTP 8042)
+  admin.peers:
+    ministry  127.0.0.1:30304  static=true
+    verifier  127.0.0.1:30305  static=true
+  net.peerCount = 2
+  eth.blockNumber = 14
+== ministry (P2P 30304, HTTP 8043)
+  admin.peers:
+    verifier  127.0.0.1:34196  static=false
+    university  127.0.0.1:34212  static=false
+  net.peerCount = 2
+  eth.blockNumber = 14
+== verifier (P2P 30305, HTTP 8044)
+  admin.peers:
+    ministry  127.0.0.1:30304  static=true
+    university  127.0.0.1:40204  static=false
+  net.peerCount = 2
+  eth.blockNumber = 14
+== Same block on every node
+  university  block 14  0xa74bfc25bbde7f4e2874fa84e06607d9a90a148b9de7d7a033a9155975763883
+  ministry    block 14  0xa74bfc25bbde7f4e2874fa84e06607d9a90a148b9de7d7a033a9155975763883
+  verifier    block 14  0xa74bfc25bbde7f4e2874fa84e06607d9a90a148b9de7d7a033a9155975763883
+SYNCHRONISED
+
+> clique.getSigners()
+["0x00f3bbb359eef76410034cd1c91d09bcb683f4f8", "0x22a519e12609f3c2010d008f157569aae0c5ab75", "0xd03161e2322c3b9d264f2ce6a12b9179f8158239"]
+> clique.status()
+{
+  inturnPercent: 100,
+  numBlocks: 13,
+  sealerActivity: {
+    0x00f3bbb359eef76410034cd1c91d09bcb683f4f8: 4,
+    0x22a519e12609f3c2010d008f157569aae0c5ab75: 5,
+    0xd03161e2322c3b9d264f2ce6a12b9179f8158239: 4
+  }
+}
