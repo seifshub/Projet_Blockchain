@@ -12,6 +12,7 @@ a whole class) is written on-chain; the PDF files never leave the university.
 |---|---|
 | Windows 11 + WSL 2 | Ubuntu 24.04 |
 | Geth | **1.11.6** (last series supporting both Ethash and Clique) |
+| Python | 3.12 (included in Ubuntu 24.04), for the measurements |
 
 All commands below run in the Ubuntu (WSL) terminal, from the repository root.
 On this machine that is `cd /mnt/c/Projet_Blockchain`.
@@ -71,8 +72,49 @@ To open a Geth console on a node:
 - **RPC access**: only `eth`, `net` and `web3` are exposed over HTTP, on 127.0.0.1.
   Administration goes through the local IPC socket. No account is unlocked.
 
-### Files outside the repository
+Synchronisation evidence for both networks (peers, block hashes, restart of a node)
+is in [docs/evidence/week-1/](docs/evidence/week-1/).
+
+## 3. Proof-of-Authority network (Clique)
+
+```bash
+bash network/poa/setup.sh     # once: accounts, keys, genesis
+bash network/poa/start.sh
+bash network/status.sh poa
+bash network/poa/stop.sh
+```
+
+Both networks use the same ports, so stop one before starting the other.
+
+- **Signers**: the three nodes take turns signing one block every 5 s
+  (chain ID 43). A signer cannot sign two blocks in a row, so two signers out of
+  three are enough for the chain to continue.
+- **Genesis**: Clique stores the list of authorised signers in `extraData`, so the
+  genesis depends on the accounts created on each machine. `setup.sh` builds it from
+  [network/poa/genesis.template.json](network/poa/genesis.template.json) into
+  `~/diploma-network/poa/genesis.json`. The one we used is kept in
+  [docs/evidence/week-1/poa-genesis.json](docs/evidence/week-1/poa-genesis.json).
+- **Accounts**: blocks carry no reward in Clique. The genesis therefore gives 1000 ETH
+  to a second university account, the *issuer*, which will send the transactions.
+- **Unlocked signer accounts**: a node needs its signer's key to sign blocks, so that
+  account stays unlocked. It is not funded, HTTP only listens on 127.0.0.1, and the
+  issuer account is never unlocked.
+
+## 4. Consensus measurements
+
+With the chosen network running:
+
+```bash
+python3 experiments/consensus/measure.py pow   # about 6 minutes
+python3 experiments/consensus/measure.py poa   # about 3 minutes
+python3 experiments/consensus/report.py        # tables from both results
+```
+
+Method, results and comments: [experiments/consensus/README.md](experiments/consensus/README.md).
+
+## Files outside the repository
 
 Keys, passwords and chain data are created in `~/diploma-network` and are never
 committed. To start again from an empty chain, stop the nodes and delete
-`~/diploma-network/pow` (this also deletes the accounts), then run `setup.sh`.
+`~/diploma-network/pow` or `~/diploma-network/poa` (this also deletes the accounts),
+then run the matching `setup.sh`.
