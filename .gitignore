@@ -1,0 +1,26 @@
+# Secrets: never commit keys or passwords
+keystore/
+nodekey
+password*.txt
+*.key
+.env
+.env.*
+!.env.example
+
+# Geth data (normally lives in the WSL home, outside the repository)
+chaindata/
+*.ipc
+*.pid
+*.log
+
+# Node.js / Hardhat
+node_modules/
+artifacts/
+cache/
+coverage/
+
+# Python
+__pycache__/
+
+# Lab reports name other students: kept locally only
+docs/reference/tp/

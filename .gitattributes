@@ -1,0 +1,8 @@
+# Scripts and config run inside WSL: always keep LF, whatever core.autocrlf says.
+* text=auto
+*.sh   text eol=lf
+*.py   text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.pdf  binary
+*.png  binary
