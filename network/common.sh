@@ -40,17 +40,24 @@ node_pid() {
   echo "$pid"
 }
 
-# Creates the password, account and P2P key of a node. Existing ones are kept.
+# Creates an account in the node's keystore, encrypted with the node's password.
+# The address is saved in LABEL.txt. An existing account is kept.
+create_account() {
+  local dir label=$2
+  dir=$(node_dir "$1")
+  [[ -f $dir/$label.txt ]] && return
+  "$GETH" --verbosity 1 --datadir "$dir" account new --password "$dir/password.txt" |
+    grep -oE '0x[0-9a-fA-F]{40}' | head -1 >"$dir/$label.txt"
+}
+
+# Creates the password, main account and P2P key of a node. Existing ones are kept.
 create_identity() {
   local dir
   dir=$(node_dir "$1")
   mkdir -p "$dir/geth"
   chmod 700 "$dir"
-  if [[ ! -f $dir/address.txt ]]; then
-    (umask 077; openssl rand -hex 24 >"$dir/password.txt")
-    "$GETH" --verbosity 1 --datadir "$dir" account new --password "$dir/password.txt" |
-      grep -oE '0x[0-9a-fA-F]{40}' | head -1 >"$dir/address.txt"
-  fi
+  [[ -f $dir/password.txt ]] || (umask 077; openssl rand -hex 24 >"$dir/password.txt")
+  create_account "$1" address
   [[ -f $dir/geth/nodekey ]] || "$BOOTNODE" -genkey "$dir/geth/nodekey"
 }
 
@@ -94,6 +101,9 @@ launch() {
   if node_pid "$name" >/dev/null; then
     echo "$name: already running (PID $(node_pid "$name"))"
     return
+  fi
+  if ss -ltnH "sport = :${HTTP_PORT[$name]}" | grep -q .; then
+    die "port ${HTTP_PORT[$name]} is in use. PoW and PoA share the same ports: stop the other network first"
   fi
   setsid nohup "$GETH" --datadir "$dir" "$@" >>"$dir/geth.log" 2>&1 </dev/null &
   echo $! >"$dir/geth.pid"

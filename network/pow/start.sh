@@ -14,6 +14,7 @@ for n in "$@"; do
   # - nodiscover: no automatic discovery, peers come from config.toml
   # - mine: every node mines with one thread; no unlocked account is needed
   # - http: read and raw-transaction methods only, reachable from this machine only
+  # - personal: signing with a password, only through the local IPC socket
   launch "$n" \
     --config "$(node_dir "$n")/config.toml" \
     --identity "$n" \
@@ -23,6 +24,7 @@ for n in "$@"; do
     --port "${P2P_PORT[$n]}" \
     --syncmode full \
     --http --http.addr 127.0.0.1 --http.port "${HTTP_PORT[$n]}" --http.api eth,net,web3 \
+    --rpc.enabledeprecatedpersonal \
     --authrpc.port "${AUTH_PORT[$n]}" \
     --mine --miner.threads 1 --miner.etherbase "$(node_address "$n")" \
     --ethash.dagdir "$DAG_DIR"
