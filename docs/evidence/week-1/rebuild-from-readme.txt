@@ -1,4 +1,4 @@
-Rebuild from the README on 27 December 2026: fresh clone of commit 292a487, empty home folder.
+Rebuild from the README on 27 December 2026: fresh clone of commit a496a33, empty home folder.
 Measurements were shortened (--blocks, --txs). The one failed command is a measurement started
 before the university had mined any ether; the README now explains it.
 
