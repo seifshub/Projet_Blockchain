@@ -4,5 +4,8 @@
 *.py   text eol=lf
 *.json text eol=lf
 *.toml text eol=lf
+*.js   text eol=lf
+# The compiled bytecode includes a hash of the source, line endings included.
+*.sol  text eol=lf
 *.pdf  binary
 *.png  binary
