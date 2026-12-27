@@ -25,8 +25,9 @@ producing blocks. [measure.py](measure.py) records three things during the same 
   signed in advance and sent at random moments.
 - **CPU load**: processor time used by each Geth process, over windows of 5 s.
 
-**Clock correction.** On this machine WSL's timer runs about 4 % faster than Windows,
-which stayed stable against an internet time server. Every measured duration is
+**Clock correction.** During these runs WSL's timer ran about 4 % faster than Windows,
+which stayed stable against an internet time server. The error changes from one WSL
+session to another. Every measured duration is
 corrected with the ratio observed during the run (0.963). To check it: a program
 keeping one core busy reads 96 % without the correction and 99.8 % with it.
 
@@ -37,7 +38,9 @@ calibrated for blocks of about 5 s, to match the Clique period. The real differe
 regularity. In PoW the standard deviation is as large as the mean, which is expected
 from a random search: some blocks arrive together, others after 17 s. In PoA the
 timestamps are exactly 5 s apart. The ± 0.41 s seen at arrival comes from WSL
-setting its clock back by about 1 s every 30 s, not from Clique.
+setting its clock back by about 1 s every 30 s, not from Clique. A short run the next
+day, in a WSL session with a nearly exact timer (factor 1.008), confirmed it: 5.04 ± 0.02 s
+over 10 blocks ([log](../../docs/evidence/week-1/rebuild-from-readme.txt)).
 
 **Confirmation delay.** PoA confirms faster on average, and more predictably, although
 blocks are equally frequent. With regular blocks, a transaction sent at a random moment
