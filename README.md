@@ -110,7 +110,18 @@ python3 experiments/consensus/measure.py poa   # about 3 minutes
 python3 experiments/consensus/report.py        # tables from both results
 ```
 
+On a new PoW network, wait about a minute after `start.sh` before measuring: the
+university pays for the test transactions with the ether it mines. The script says so
+and stops if it has none yet.
+
 Method, results and comments: [experiments/consensus/README.md](experiments/consensus/README.md).
+
+## Documents
+
+- [Project brief](docs/Projet_Blockchain.pdf) (in French)
+- [Bibliography note](docs/bibliography/note-bibliographique.pdf) on Blockcerts, EBSI and
+  scientific work (in French)
+- [Week 1 synchronisation evidence](docs/evidence/week-1/)
 
 ## Files outside the repository
 
