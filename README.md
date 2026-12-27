@@ -13,6 +13,8 @@ a whole class) is written on-chain; the PDF files never leave the university.
 | Windows 11 + WSL 2 | Ubuntu 24.04 |
 | Geth | **1.11.6** (last series supporting both Ethash and Clique) |
 | Python | 3.12 (included in Ubuntu 24.04), for the measurements |
+| Node.js | 24.8.0 |
+| Hardhat, OpenZeppelin Contracts, ethers | 3.25.0, 5.6.1, 6.18.0 (exact versions in `package.json`) |
 
 All commands below run in the Ubuntu (WSL) terminal, from the repository root.
 On this machine that is `cd /mnt/c/Projet_Blockchain`.
@@ -115,6 +117,60 @@ university pays for the test transactions with the ether it mines. The script sa
 and stops if it has none yet.
 
 Method, results and comments: [experiments/consensus/README.md](experiments/consensus/README.md).
+
+## 5. Smart contract
+
+```bash
+bash scripts/install-node.sh   # once, then open a new Ubuntu terminal
+npm ci                         # once: exact package versions from package-lock.json
+npx hardhat build
+npx hardhat test
+```
+
+`npm ci` takes a few minutes and the tests about 30 s when the repository is on the
+Windows disk (`/mnt/c`). Cloned in the Ubuntu home directory, both take a few seconds.
+
+[CertificateRegistry.sol](contracts/CertificateRegistry.sol) records the fingerprints:
+
+| Function | Who | Purpose |
+|---|---|---|
+| `issue(fingerprint)` | ISSUER | Registers one diploma, rejects a duplicate |
+| `issueBatch(root, size)` | ISSUER | Registers a class through its Merkle root |
+| `revoke(fingerprint, reason)` | ISSUER | Revokes a diploma issued individually |
+| `revokeInBatch(batchId, fingerprint, proof, reason)` | ISSUER | Revokes one diploma of a batch |
+| `verify(fingerprint)` | anyone, free | `Unknown`, `Valid` or `Revoked` |
+| `verifyInBatch(batchId, fingerprint, proof)` | anyone, free | Same, for a batch diploma |
+| `grantRole`, `revokeRole` | ADMIN | Approves or removes an issuer |
+
+- **Roles**: the ministry deploys the contract and holds ADMIN (`DEFAULT_ADMIN_ROLE`).
+  The university holds ISSUER. The authority that approves issuers is therefore
+  separate from the one that issues diplomas.
+- **Revocation reasons** are a fixed list (issued in error, fraud, administrative
+  decision, other): free text could put personal data on the blockchain.
+- **A revocation is final.** A corrected diploma is a different file, so it has a
+  different fingerprint and is issued as a new diploma.
+- **Limit**: the contract only knows the root of a batch, so it cannot detect that a
+  diploma issued individually is also part of a batch.
+
+### Merkle convention
+
+It is the same in the contract and in the application ([app/merkle.js](app/merkle.js)),
+and follows OpenZeppelin's `StandardMerkleTree`:
+
+- leaf = `keccak256(keccak256(abi.encode(fingerprint)))`, where `fingerprint` is the
+  SHA-256 of the PDF as a `bytes32`;
+- parent = `keccak256` of its two children, sorted in ascending order.
+
+Leaves are hashed twice so that an inner node of the tree cannot be presented as a
+diploma. Sorting the pairs means a proof is a plain list of hashes, without left or
+right markers.
+
+### Tests
+
+[test/CertificateRegistry.js](test/CertificateRegistry.js) covers the eight cases of the
+brief, then roles, batches, revocation rules and the Merkle convention, which is also
+recomputed by hand. Tests run on a simulated network with London rules, like our own
+networks.
 
 ## Documents
 
