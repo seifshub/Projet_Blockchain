@@ -1,0 +1,96 @@
+% Compile with: xelatex note-bibliographique.tex (twice)
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Cambria}
+\usepackage[french]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{2em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{\vspace{-1.5cm}Note bibliographique\\[2pt]\large La vérification des diplômes par blockchain}
+\author{Seifeddine Chouchane\\\small Projet Blockchain, GL5, INSAT, 2026/2027}
+\date{27 décembre 2026}
+
+\begin{document}
+\maketitle
+
+\section{Objet de la note}
+
+Un diplôme au format PDF se copie et se modifie facilement. Pour le vérifier, un recruteur doit en général contacter l'établissement. Cette note étudie comment les solutions existantes utilisent une blockchain pour éviter cette étape. Elle présente deux initiatives de référence, Blockcerts et EBSI, puis quatre travaux scientifiques. Elle en tire enfin des conséquences pour notre registre de diplômes sur blockchain Ethereum privée.
+
+Trois questions guident la lecture : qu'inscrit-on sur la blockchain, comment sait-on que l'émetteur est légitime, et comment révoque-t-on un diplôme ?
+
+\section{Blockcerts}
+
+Blockcerts est un standard ouvert développé par le MIT Media Lab et la société Learning Machine~\cite{baldi}. Lancé en 2016 sur Bitcoin, il a ensuite été étendu à Ethereum~\cite{bcfaq}.
+
+\textbf{Émission.} L'établissement regroupe les certificats d'une promotion dans un arbre de Merkle et n'inscrit que la racine dans une transaction. Le coût ne dépend donc pas du nombre de diplômés. Chaque certificat contient sa preuve de Merkle, et aucune donnée personnelle n'est publiée sur la chaîne~\cite{bcfaq}.
+
+\textbf{Vérification.} Le vérificateur recalcule l'empreinte SHA-256 du certificat, valide la preuve de Merkle, puis compare la racine à celle inscrite dans la transaction. Il consulte ensuite deux informations situées \emph{hors} de la blockchain, à des adresses web indiquées dans le certificat : les clés publiques de l'émetteur et la liste des certificats révoqués~\cite{bcverif}.
+
+\textbf{Limite.} L'intégrité du document est bien garantie, mais l'identité de l'émetteur et la révocation reposent sur des pages web. Le standard indique d'ailleurs qu'il ne certifie pas le lien entre une clé publique et une organisation~\cite{bcfaq}.
+
+\section{EBSI}
+
+L'infrastructure européenne de services blockchain (EBSI) est issue d'une déclaration signée en 2018 par la Commission européenne et 29 pays. Elle est aujourd'hui exploitée par Europeum-EDIC, un consortium d'États membres créé en 2024, et annonce 20 nœuds en production~\cite{ebsiabout}. La vérification transfrontalière des diplômes fait partie de ses cas d'usage.
+
+EBSI inscrit surtout sur la chaîne de quoi faire confiance aux \emph{émetteurs} : leurs clés publiques, leur accréditation et les modèles de diplômes. Une organisation d'accréditation, par exemple un ministère de l'Éducation, accrédite les universités de son pays. L'étudiant conserve son diplôme numérique dans un portefeuille. Celui qui le reçoit consulte le registre et n'a pas besoin de contacter l'université~\cite{ebsitrust}.
+
+Le réseau est permissionné : chaque nœud est tenu par une organisation indépendante, soumise à des règles de gouvernance~\cite{ebsiabout}. Il utilise le client Ethereum Besu avec le consensus QBFT, de la famille Proof of Authority~\cite{besu}.
+
+\section{Travaux scientifiques}
+
+\textbf{Alammary et al. (2019)}~\cite{alammary} analysent 31 articles sur la blockchain dans l'éducation. La gestion des certificats est l'application la plus étudiée, avec 13 articles. Les auteurs relèvent des bénéfices en matière de confiance et de coût, mais aussi des obstacles : sécurité, vie privée, coût de mise en œuvre et passage à l'échelle.
+
+\textbf{Turkanović et al. (2018)}~\cite{eductx} proposent EduCTX, une plateforme où les universités attribuent aux étudiants des jetons représentant leurs crédits ECTS. Le réseau est un consortium : chaque nouvel établissement est examiné par les membres. Les auteurs écartent le minage au profit d'un consensus par délégués (DPoS), car il évite le calcul intensif et empêche un inconnu de créer des jetons.
+
+\textbf{Baldi et al. (2019)}~\cite{baldi} montrent une faille de Blockcerts. Le protocole ne vérifie pas que le profil web de l'émetteur appartient réellement à l'établissement. En créant un faux profil de leur propre université, les auteurs ont produit un faux master que le vérificateur officiel a déclaré valide. Ils recommandent de lier la clé de l'émetteur à une identité certifiée, par une infrastructure à clés publiques ou des identifiants décentralisés.
+
+\textbf{De Angelis et al. (2018)}~\cite{deangelis} comparent Clique, le consensus de notre réseau PoA, à Aura et à PBFT. Dans Clique, plusieurs signataires peuvent proposer un bloc au même moment. Des bifurcations temporaires sont donc possibles, puis se résolvent : le système privilégie la disponibilité, avec une cohérence seulement \emph{à terme}. Les auteurs jugent PBFT préférable lorsque l'intégrité est essentielle et que des nœuds peuvent être malveillants.
+
+\section{Comparaison}
+
+\begin{center}
+\small
+\begin{tabular}{@{}L{2.5cm}L{4.1cm}L{4.4cm}L{4.4cm}@{}}
+\toprule
+ & \textbf{Blockcerts} & \textbf{EBSI} & \textbf{Notre projet} \\
+\midrule
+Réseau & Public (Bitcoin, Ethereum) & Permissionné, européen & Privé, trois nœuds \\ \addlinespace
+Sur la chaîne & Racine de Merkle du lot & Registre des émetteurs, clés publiques, modèles & Empreinte SHA-256 ou racine de Merkle \\ \addlinespace
+Légitimité de l'émetteur & Profil web, non authentifié & Accréditation inscrite au registre & Rôle \texttt{ISSUER} dans le contrat \\ \addlinespace
+Révocation & Liste publiée sur le web par l'émetteur & Accréditations révocables ; cas des diplômes non étudié ici & Dans le contrat, par diplôme et avec motif \\ \addlinespace
+Consensus & Celui de la chaîne publique & QBFT & PoW (Ethash) et PoA (Clique) \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Conséquences pour notre projet}
+
+\begin{enumerate}
+\item \textbf{Émission par lot.} Comme Blockcerts, nous inscrivons une seule racine de Merkle par promotion. La mesure du gas permettra de quantifier le gain.
+\item \textbf{Révocation dans le contrat.} Le recruteur obtient le statut du diplôme sur son propre nœud, sans dépendre d'un serveur de l'université.
+\item \textbf{Émetteur autorisé.} Le rôle \texttt{ISSUER} répond en partie à la faille décrite par Baldi et al. Une faille équivalente subsisterait si l'application acceptait l'adresse de contrat fournie dans le fichier de preuve : un fraudeur pourrait y indiquer son propre contrat. L'application devra donc comparer cette adresse et le \texttt{chainId} à des valeurs de référence.
+\item \textbf{Rôle du ministère.} Le modèle d'EBSI, où un ministère accrédite les universités, suggère de confier le rôle \texttt{ADMIN} au ministère plutôt qu'à l'université.
+\item \textbf{Limites de Clique.} Un bloc récent peut être remplacé après une bifurcation. Il faudra attendre plusieurs blocs avant de considérer une émission comme définitive, et observer ce comportement lors du test de partition réseau.
+\end{enumerate}
+
+\noindent\textbf{Limites de cette note.} L'étude de Baldi et al. date de 2019 et Blockcerts a pu évoluer depuis. EduCTX a été lu dans sa version préliminaire ({\NoAutoSpacing arXiv:1710.09918}).
+
+\begin{thebibliography}{9}\small\NoAutoSpacing
+\setlength{\itemsep}{1pt}
+\bibitem{alammary} A.~Alammary, S.~Alhazmi, M.~Almasri et S.~Gillani, «~Blockchain-Based Applications in Education: A Systematic Review~», \emph{Applied Sciences}, vol.~9, n\textsuperscript{o}~12, art.~2400, 2019. \href{https://doi.org/10.3390/app9122400}{doi:10.3390/app9122400}
+\bibitem{eductx} M.~Turkanović, M.~Hölbl, K.~Košič, M.~Heričko et A.~Kamišalić, «~EduCTX: A Blockchain-Based Higher Education Credit Platform~», \emph{IEEE Access}, vol.~6, p.~5112--5127, 2018. \href{https://doi.org/10.1109/ACCESS.2018.2789929}{doi:10.1109/ACCESS.2018.2789929}
+\bibitem{baldi} M.~Baldi, F.~Chiaraluce, M.~Kodra et L.~Spalazzi, «~Security analysis of a blockchain-based protocol for the certification of academic credentials~», prépublication, 2019. \href{https://arxiv.org/abs/1910.04622}{arXiv:1910.04622}
+\bibitem{deangelis} S.~De Angelis, L.~Aniello, R.~Baldoni, F.~Lombardi, A.~Margheri et V.~Sassone, «~PBFT vs Proof-of-Authority: Applying the CAP Theorem to Permissioned Blockchain~», \emph{ITASEC 2018}, CEUR Workshop Proceedings, vol.~2058. \url{https://ceur-ws.org/Vol-2058/paper-06.pdf}
+\bibitem{bcfaq} Blockcerts, «~FAQ~». \url{https://blockcerts.org/guide/faq.html}
+\bibitem{bcverif} Blockcerts, «~Verification Process~», documentation de \emph{cert-verifier-js}, version~6.35.2. \url{https://cdn.jsdelivr.net/npm/@blockcerts/cert-verifier-js@6.35.2/docs/verification-process.md}
+\bibitem{ebsiabout} EBSI, «~About EBSI~». \url{https://ec.europa.eu/digital-building-blocks/sites/display/EBSI/About+us}
+\bibitem{ebsitrust} Commission européenne, «~EBSI Verifiable Credentials, Chapter 5: Issuer Trust Model~». \href{https://ec.europa.eu/digital-building-blocks/sites/download/attachments/600343491/Chapter\%205\%20-\%20Issuer\%20Trust\%20Model\%20\%20.pdf?api=v2}{ec.europa.eu, document PDF (lien)}
+\bibitem{besu} LF Decentralized Trust, «~How Besu Helps Governments Meet Citizen Needs While Rebuilding Credibility~», \href{https://www.lfdecentralizedtrust.org/case-studies/establishing-a-new-foundation-for-trust-how-besu-helps-governments-meet-citizen-needs-while-rebuilding-credibility}{lfdecentralizedtrust.org, études de cas (lien)}
+\end{thebibliography}
+\noindent{\small Pages web consultées le 27 décembre 2026.}
+\end{document}
