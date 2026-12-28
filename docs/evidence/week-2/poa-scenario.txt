@@ -1,0 +1,31 @@
+Network poa, contract 0x030B3d6ee81673dd8c11F1080D79e6AA7D39b883
+
+1. The university issues one diploma, the recruiter checks it
+  OK   before issuance: Unknown
+  issue: block 101, gas used 50668
+  OK   after issuance: Valid
+  OK   modified PDF: Unknown
+
+2. Issuances that must be refused
+  OK   same diploma twice: AlreadyIssued
+  OK   issuance by the ministry, not an issuer (transaction status): 0
+  OK   its diploma: Unknown
+
+3. The university issues a class of 10 with one Merkle root
+  issueBatch: block 103, gas used 115883
+  OK   valid diplomas in batch 1: 10
+  OK   proof of another diploma: Unknown
+
+4. Revocations
+  revoke: block 104, gas used 51548
+  OK   diploma issued individually: Revoked
+  revokeInBatch: block 105, gas used 55016
+  OK   diploma revoked in the batch: Revoked
+  OK   another diploma of the batch: Valid
+
+5. History read from the events, on the verifier node
+  OK   CertificateIssued events for 0x14cb9b72…: 1
+  OK   CertificateRevoked events for 0x14cb9b72…: 1
+  OK   CertificateRevoked events for 0x82c9bc95…: 1
+
+Scenario completed

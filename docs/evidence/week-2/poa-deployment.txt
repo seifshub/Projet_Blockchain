@@ -1,0 +1,10 @@
+Network poa, chain ID 43
+ADMIN  (ministry):   0x33D736DD232b05186bB10ef92Bb825e8eC8D4448
+ISSUER (university): 0x726519c6f30b8DE9322dE432f740AccF591f2aA7
+University sent 10 ETH to the ministry for gas (block 90)
+Ministry balance: 10.0 ETH
+Deployment transaction: 0xd4c51bb1a5af81ecdb1f0026ed0df33f3ec36d963ca9561cfaf43d374808e29b
+Contract address: 0x030B3d6ee81673dd8c11F1080D79e6AA7D39b883
+Block 91, 3 confirmations, gas used 959602
+Roles checked from the verifier node
+Saved in deployments/poa.json

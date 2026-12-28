@@ -1,0 +1,9 @@
+Network pow, chain ID 42
+ADMIN  (ministry):   0x164E2e83aa7380600638d76B9302acB12Efa0522
+ISSUER (university): 0x9be5745682e2020da12b8D8bC31Cf47297d98909
+Ministry balance: 90.000294 ETH
+Deployment transaction: 0x99c07bbbc4c7fcecdfd638910a79b0a6603276803582d57123645b6cf9af958e
+Contract address: 0x7D5BBBdbE32387AaF070126f4f207414c2F11283
+Block 144, 3 confirmations, gas used 959602
+Roles checked from the verifier node
+Saved in deployments/pow.json

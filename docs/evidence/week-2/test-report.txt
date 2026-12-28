@@ -1,0 +1,78 @@
+No contracts to compile
+
+Running Solidity tests
+
+
+Running Mocha tests
+
+
+  CertificateRegistry
+    The eight cases of the brief
+      ✔ 1. issues a diploma
+      ✔ 2. rejects a second issuance of the same diploma
+      ✔ 3. rejects issuance by an unauthorised account
+      ✔ 4. verifies a diploma
+      ✔ 5. revokes a diploma with a reason
+      ✔ 6. reports a revoked diploma as revoked
+      ✔ 7. accepts a valid Merkle proof for every diploma of a batch
+      ✔ 8. rejects an incorrect Merkle proof
+    Roles
+      ✔ gives ADMIN to the ministry only and ISSUER to the university only
+      ✔ does not let the ministry issue or revoke diplomas
+      ✔ lets only the ministry approve and remove an issuer
+    Batches
+      ✔ records the batch and emits an event
+      ✔ rejects a duplicate, an empty batch and an unauthorised account
+      ✔ revokes one diploma without affecting the rest of the batch
+      ✔ cannot revoke a diploma that is not in the batch
+    Revocation rules
+      ✔ rejects an unknown diploma, a second revocation and an unauthorised account
+      ✔ rejects a reason outside the list
+      ✔ does not let a revoked diploma be issued again
+      ✔ rejects an empty fingerprint
+    Merkle convention
+      ✔ gives the same leaves in the contract, the application and by hand
+      ✔ gives the same root for two diplomas, whatever their order
+      ✔ works for every batch size from 1 to 9 (84ms)
+      ✔ does not accept an inner node of the tree as a diploma
+      ✔ refuses to build a batch containing the same diploma twice
+
+
+  24 passing (556ms)
+
+
+24 passing (24 mocha)
+
+╔════════════════════════════════════════════════════════════════════════╗
+║                          Gas Usage Statistics                          ║
+╚════════════════════════════════════════════════════════════════════════╝
+╔════════════════════════════════════════════════════════════════════════╗
+║ contracts/CertificateRegistry.sol:CertificateRegistry                  ║
+╟────────────────────┬────────┬─────────┬────────┬────────┬──────────────╢
+║ Function name      │ Min    │ Average │ Median │ Max    │ #calls       ║
+╟────────────────────┼────────┼─────────┼────────┼────────┼──────────────╢
+║ batches            │ 25975  │ 25975   │ 25975  │ 25975  │ 1            ║
+║ batchIdOf          │ 24124  │ 24124   │ 24124  │ 24124  │ 1            ║
+║ certificates       │ 24222  │ 24222   │ 24222  │ 24222  │ 1            ║
+║ DEFAULT_ADMIN_ROLE │ 21370  │ 21370   │ 21370  │ 21370  │ 24           ║
+║ grantRole          │ 51428  │ 51428   │ 51428  │ 51428  │ 1            ║
+║ hasRole            │ 24236  │ 24436   │ 24434  │ 24632  │ 6            ║
+║ issue              │ 50668  │ 50668   │ 50668  │ 50668  │ 10           ║
+║ issueBatch         │ 98783  │ 107836  │ 115883 │ 115883 │ 17           ║
+║ ISSUER_ROLE        │ 21315  │ 21315   │ 21315  │ 21315  │ 24           ║
+║ leafOf             │ 22192  │ 22192   │ 22192  │ 22192  │ 10           ║
+║ revocations        │ 24306  │ 24306   │ 24306  │ 24306  │ 1            ║
+║ revoke             │ 51536  │ 51545   │ 51548  │ 51548  │ 4            ║
+║ revokeInBatch      │ 55809  │ 55809   │ 55809  │ 55809  │ 2            ║
+║ revokeRole         │ 29508  │ 29508   │ 29508  │ 29508  │ 1            ║
+║ verify             │ 24284  │ 25878   │ 26509  │ 26520  │ 7            ║
+║ verifyInBatch      │ 25449  │ 29611   │ 29974  │ 30735  │ 72           ║
+╟────────────────────┼────────┼─────────┼────────┼────────┼──────────────╢
+║ Deployment         │ Min    │ Average │ Median │ Max    │ #deployments ║
+╟────────────────────┼────────┼─────────┼────────┼────────┼──────────────╢
+║                    │ 959602 │ 959602  │ 959602 │ 959602 │ 24           ║
+╟────────────────────┼────────┼─────────┴────────┴────────┴──────────────╢
+║ Bytecode size      │ 3944   │                                          ║
+╚════════════════════╧════════╧══════════════════════════════════════════╝
+
+
