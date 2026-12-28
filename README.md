@@ -99,7 +99,8 @@ Both networks use the same ports, so stop one before starting the other.
   to a second university account, the *issuer*, which will send the transactions.
 - **Unlocked signer accounts**: a node needs its signer's key to sign blocks, so that
   account stays unlocked. It is not funded, HTTP only listens on 127.0.0.1, and the
-  issuer account is never unlocked.
+  issuer account is never unlocked. For the same reason the ministry has a second,
+  locked account, the *admin*, which deploys the contract and manages its roles.
 
 ## 4. Consensus measurements
 
@@ -171,12 +172,64 @@ brief, then roles, batches, revocation rules and the Merkle convention, which is
 recomputed by hand. Tests run on a simulated network with London rules, like our own
 networks.
 
+## 6. Deployment on our networks
+
+With the chosen network running (`pow` or `poa`) and the contract compiled:
+
+```bash
+node scripts/deploy.js poa      # deploy, then save the address in deployments/poa.json
+node scripts/scenario.js poa    # issue, verify, refuse and revoke on the real network
+```
+
+| | PoW | PoA |
+|---|---|---|
+| Contract address | `0x7D5BBBdbE32387AaF070126f4f207414c2F11283` | `0x030B3d6ee81673dd8c11F1080D79e6AA7D39b883` |
+| Deployment block | 144 | 91 |
+
+Transaction, accounts and block hash are in [deployments/](deployments/). These addresses
+belong to our own chains: on a new network, `deploy.js` deploys again and replaces them.
+
+- **Each organisation uses its own node**: the ministry deploys through 8043, the
+  university issues through 8042, and the recruiter reads through 8044 without any account.
+- **Keys** stay in Geth's encrypted keystore. The scripts decrypt them in memory only.
+- **Confirmations**: `deploy.js` waits for 3 blocks, since a recent block can still be
+  replaced by another branch.
+- On a new PoW network, wait about a minute before deploying: accounts have no ether
+  until they have mined a block.
+
+The scenario checks that a modified PDF, a duplicate, a wrong Merkle proof and an account
+without the ISSUER role are all refused. Its output on both networks is in
+[docs/evidence/week-2/](docs/evidence/week-2/).
+
+### First gas measurements
+
+`gasUsed` read from the transaction receipts on our networks:
+
+| Operation | PoW | PoA |
+|---|---|---|
+| Deployment | 959,602 | 959,602 |
+| `issue`, one diploma | 50,668 | 50,668 |
+| `issueBatch`, class of 10 (first batch) | 115,883 | 115,883 |
+| `revoke` | 51,548 | 51,548 |
+| `revokeInBatch`, class of 10 | 55,038 | 55,016 |
+
+- Gas does not depend on the consensus: both networks execute the same instructions. The
+  small gap on `revokeInBatch` comes from the proof bytes, since a zero byte costs less.
+- Issuing 10 diplomas one by one would cost about 506,680 gas, over 4 times the batch. The
+  cost of a batch does not depend on its size, so the gap grows with the class.
+
+- The first batch also pays to initialise the batch counter; later ones cost about 98,800.
+
+`npx hardhat test --gas-stats` reports the gas of every function over the test suite, on
+batches of other sizes ([report](docs/evidence/week-2/test-report.txt)).
+
 ## Documents
 
 - [Project brief](docs/Projet_Blockchain.pdf) (in French)
 - [Bibliography note](docs/bibliography/note-bibliographique.pdf) on Blockcerts, EBSI and
   scientific work (in French)
 - [Week 1 synchronisation evidence](docs/evidence/week-1/)
+- [Week 2 deployment, scenario and test evidence](docs/evidence/week-2/)
 
 ## Files outside the repository
 
