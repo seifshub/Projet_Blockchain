@@ -9,7 +9,7 @@ import PDFDocument from "pdfkit";
 
 const NAMES = [
   "Nour Sample", "Karim Example", "Lina Specimen", "Omar Placeholder", "Sara Example", "Adam Sample",
-  "Maya Specimen", "Elias Example", "Ines Placeholder", "Yanis Sample", "Hana Example", "Rayan Specimen",
+  "Maya Specimen", "Elyes Example", "Ines Placeholder", "Kais Sample", "Hana Example", "Rayan Specimen",
 ];
 const CLASS_SIZE = 10;
 
