@@ -1,0 +1,11 @@
+{
+  "network": "poa",
+  "chainId": 43,
+  "address": "0x030B3d6ee81673dd8c11F1080D79e6AA7D39b883",
+  "admin": "0x33D736DD232b05186bB10ef92Bb825e8eC8D4448",
+  "issuer": "0x726519c6f30b8DE9322dE432f740AccF591f2aA7",
+  "transactionHash": "0xd4c51bb1a5af81ecdb1f0026ed0df33f3ec36d963ca9561cfaf43d374808e29b",
+  "blockNumber": 91,
+  "blockHash": "0xca08b0fa5ca6dc68478819f2f85aa452ff2e9ddb1d17bc0f1541e5bc66d8f0c9",
+  "gasUsed": 959602
+}
