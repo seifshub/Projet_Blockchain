@@ -20,6 +20,17 @@ export async function readPdf(file) {
   return { name: file.name, fingerprint: await fingerprintOf(bytes) };
 }
 
+/** Disables the page's controls during an action, then restores them. */
+export async function locked(action) {
+  const controls = [...document.querySelectorAll("button, input, select")].filter((c) => !c.disabled);
+  controls.forEach((c) => (c.disabled = true));
+  try {
+    await action();
+  } finally {
+    controls.forEach((c) => (c.disabled = false));
+  }
+}
+
 /** Shows a message box: kind is "good", "bad", "neutral" or "wait". */
 export function show(box, kind, title, ...details) {
   box.className = `result ${kind}`;

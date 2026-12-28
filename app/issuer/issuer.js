@@ -1,6 +1,6 @@
 // Page of the issuing application. It computes the fingerprints and asks the local
 // server to do the rest.
-import { $, el, facts, readPdf, REASONS, show } from "./ui.js";
+import { $, el, facts, locked, readPdf, REASONS, show } from "./ui.js";
 
 let selected = []; // { name, fingerprint, status, note }
 let batch = null; // number of the batch made of exactly these diplomas, if already issued
@@ -21,18 +21,10 @@ async function api(path, body) {
   return result;
 }
 
-/** Disables the buttons while a transaction is running, then restores them. */
+/** Runs an action that sends transactions, and shows its error if it fails. */
 async function busy(box, message, action) {
-  const controls = [...document.querySelectorAll("button, input, select")].filter((c) => !c.disabled);
-  controls.forEach((c) => (c.disabled = true));
   show(box, "wait", message);
-  try {
-    await action();
-  } catch (error) {
-    show(box, "bad", "Not done", error.message);
-  } finally {
-    controls.forEach((c) => (c.disabled = false));
-  }
+  await locked(action).catch((error) => show(box, "bad", "Not done", error.message));
 }
 
 const LABELS = { Unknown: "No individual record", Valid: "Issued", Revoked: "Revoked" };

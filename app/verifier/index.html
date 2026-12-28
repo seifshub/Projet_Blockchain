@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Recruiter - Diploma verification</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/verifier.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Verify a diploma</h1>
+      <p>Free and without an account. The PDF stays in this browser: only its fingerprint is compared with the blockchain.</p>
+    </div>
+    <p id="network" class="network">Connecting…</p>
+  </header>
+
+  <main>
+    <section>
+      <label for="pdf" class="first">Diploma (PDF)</label>
+      <input type="file" id="pdf" accept=".pdf,application/pdf">
+      <label for="proof">Proof file (JSON), if the graduate gave you one</label>
+      <input type="file" id="proof" accept=".json,application/json">
+      <button id="verify" type="button" disabled>Verify</button>
+      <div id="result" class="result" role="status" hidden></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -16,7 +16,7 @@ header p { margin: 0; color: var(--soft); max-width: 60ch; }
 main { display: grid; gap: 20px; }
 section { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 24px; }
 label, legend { display: block; margin: 16px 0 6px; font-weight: 600; }
-h2 + label { margin-top: 0; }
+h2 + label, label.first { margin-top: 0; }
 input[type=file], select { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; }
 button { min-height: 44px; margin-top: 18px; padding: 10px 20px; border: 0; border-radius: 8px; background: var(--blue); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 button.danger { background: var(--bad); }

@@ -9,6 +9,8 @@ const DATA_ROOT = process.env.DIPLOMA_DATA ?? join(homedir(), "diploma-network")
 const CHAIN_ID = { pow: 42, poa: 43 };
 const HTTP_PORT = { university: 8042, ministry: 8043, verifier: 8044 };
 
+export const nodeUrl = (node) => `http://127.0.0.1:${HTTP_PORT[node]}`;
+
 /** Reads the network name from the command line and checks it. */
 export function networkArgument() {
   const name = process.argv[2];
@@ -21,8 +23,7 @@ export function networkArgument() {
 
 /** Connects to the node of one organisation and checks that it is on the right chain. */
 export async function connect(network, node) {
-  const url = `http://127.0.0.1:${HTTP_PORT[node]}`;
-  const provider = new JsonRpcProvider(url, CHAIN_ID[network], { staticNetwork: true, pollingInterval: 500 });
+  const provider = new JsonRpcProvider(nodeUrl(node), CHAIN_ID[network], { staticNetwork: true, pollingInterval: 500 });
   let chainId;
   try {
     chainId = Number(await provider.send("eth_chainId", []));
