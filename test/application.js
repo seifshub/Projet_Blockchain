@@ -2,7 +2,7 @@ import { expect } from "chai";
 import { network } from "hardhat";
 import { createIssuer } from "../app/issuer/service.js";
 import { fingerprintOf, makeProofFile, parseProofFile } from "../app/proof.js";
-import { verifyDiploma } from "../app/verify.js";
+import { READ_ABI, verifyDiploma } from "../app/verify.js";
 
 const { ethers } = await network.create();
 
@@ -18,7 +18,7 @@ describe("Application", () => {
     const [ministry, university, recruiter] = await ethers.getSigners();
     const contract = await ethers.deployContract("CertificateRegistry", [university.address], ministry);
     registry = contract.connect(university);
-    asRecruiter = contract.connect(recruiter);
+    asRecruiter = new ethers.Contract(await contract.getAddress(), READ_ABI, recruiter);
     issuer = createIssuer(registry, CHAIN_ID);
     trusted = { contractAddress: await contract.getAddress(), chainId: CHAIN_ID };
     single = await fingerprintOf(pdf("single"));
@@ -32,7 +32,9 @@ describe("Application", () => {
     it("1. verifies a diploma issued individually", async () => {
       expect((await verify(single)).status).to.equal("Unknown");
       await issuer.issue(single);
-      expect((await verify(single)).status).to.equal("Valid");
+      const result = await verify(single);
+      expect(result.status).to.equal("Valid");
+      expect(result.issuedAt).to.equal(Number((await registry.certificates(single)).issuedAt)).and.above(0);
     });
 
     it("2. rejects a modified PDF, with or without a proof file", async () => {
@@ -59,7 +61,8 @@ describe("Application", () => {
     });
 
     it("4. does not let an unauthorised account issue diplomas", async () => {
-      const intruder = createIssuer(asRecruiter, CHAIN_ID);
+      const [, , stranger] = await ethers.getSigners();
+      const intruder = createIssuer(registry.connect(stranger), CHAIN_ID);
       expect(await refusal(intruder.issue(single))).to.equal("This account does not have the ISSUER role");
       expect(await refusal(intruder.issueBatch(promotion))).to.equal("This account does not have the ISSUER role");
       expect((await verify(single)).status).to.equal("Unknown");
@@ -104,8 +107,15 @@ describe("Application", () => {
     });
 
     it("throws instead of answering Unknown when the node does not answer", async () => {
-      const offline = { verify: () => Promise.reject(new Error("offline")) };
+      const fail = () => Promise.reject(new Error("offline"));
+      const offline = { verify: fail, verifyInBatch: fail, certificates: fail, batches: fail, revocations: fail };
+      const [proof] = (await issuer.issueBatch(promotion)).proofs;
       expect(await refusal(verifyDiploma({ registry: offline, trusted, fingerprint: single }))).to.equal("offline");
+      expect(await refusal(verifyDiploma({ registry: offline, trusted, fingerprint: promotion[0], proof }))).to.equal("offline");
+    });
+
+    it("can only read the contract", () => {
+      expect(asRecruiter.interface.fragments.every((f) => f.type === "function" && f.stateMutability === "view")).to.equal(true);
     });
   });
 

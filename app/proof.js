@@ -5,18 +5,21 @@ const HASH = /^0x[0-9a-f]{64}$/i;
 const ADDRESS = /^0x[0-9a-f]{40}$/i;
 const MAX_HASHES = 32; // enough for a batch of 4 billion diplomas
 
+/** The proof file is malformed. The message can be shown to the user. */
+export class ProofFileError extends Error {}
+
 /** Groups the six fields required by the brief. */
 export function makeProofFile({ batchId, fingerprint, proof, root, contractAddress, chainId }) {
   return { batchId: Number(batchId), fingerprint, proof, root, contractAddress, chainId: Number(chainId) };
 }
 
-/** Reads a proof file. Throws an error that can be shown to the user if it is malformed. */
+/** Reads a proof file. Throws a ProofFileError if it is malformed. */
 export function parseProofFile(text) {
   let data;
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error("The proof file is not valid JSON");
+    throw new ProofFileError("The proof file is not valid JSON");
   }
   const rules = {
     batchId: (v) => Number.isSafeInteger(v) && v > 0,
@@ -27,7 +30,7 @@ export function parseProofFile(text) {
     chainId: (v) => Number.isSafeInteger(v) && v > 0,
   };
   for (const [field, isValid] of Object.entries(rules)) {
-    if (!isValid(data?.[field])) throw new Error(`The proof file has a missing or incorrect field: ${field}`);
+    if (!isValid(data?.[field])) throw new ProofFileError(`The proof file has a missing or incorrect field: ${field}`);
   }
   return makeProofFile(data);
 }
