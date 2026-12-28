@@ -211,10 +211,12 @@ without the ISSUER role are all refused. Its output on both networks is in
 | `issue`, one diploma | 50,668 | 50,668 |
 | `issueBatch`, class of 10 (first batch) | 115,883 | 115,883 |
 | `revoke` | 51,548 | 51,548 |
-| `revokeInBatch`, class of 10 | 55,038 | 55,016 |
+| `revokeInBatch`, class of 10, proof of 3 hashes | 55,038 | 55,016 |
 
-- Gas does not depend on the consensus: both networks execute the same instructions. The
-  small gap on `revokeInBatch` comes from the proof bytes, since a zero byte costs less.
+- Gas does not depend on the consensus: both networks execute the same instructions.
+- `revokeInBatch` depends on the proof. In a class of 10, a diploma has a proof of 3 or 4
+  hashes depending on its place in the tree, which costs about 55,000 or 55,800 gas. For
+  the same length, the values of the hashes only change the cost by a few dozen gas.
 - Issuing 10 diplomas one by one would cost about 506,680 gas, over 4 times the batch. The
   cost of a batch does not depend on its size, so the gap grows with the class.
 
