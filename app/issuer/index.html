@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>University - Diploma registry</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/issuer.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Issue and revoke diplomas</h1>
+      <p>University application. The PDF files stay in this browser: only their fingerprints are used.</p>
+    </div>
+    <p id="network" class="network">Connecting…</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Issue</h2>
+      <label for="diplomas">Diplomas (PDF)</label>
+      <input type="file" id="diplomas" accept=".pdf,application/pdf" multiple>
+
+      <div id="selection" hidden>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>File</th><th>SHA-256 fingerprint</th><th>Status</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <fieldset>
+          <legend>How to issue them</legend>
+          <label class="choice"><input type="radio" name="mode" value="batch" id="mode-batch" checked>
+            <span><b>As a class</b> One transaction with the Merkle root. Each graduate gets a proof file.</span></label>
+          <label class="choice"><input type="radio" name="mode" value="single" id="mode-single">
+            <span><b>One by one</b> One transaction per diploma. The PDF alone is enough to verify it.</span></label>
+        </fieldset>
+        <button id="issue" type="button">Issue</button>
+      </div>
+      <div id="issue-result" class="result" role="status" hidden></div>
+    </section>
+
+    <section>
+      <h2>Revoke</h2>
+      <label for="revoked">Diploma (PDF)</label>
+      <input type="file" id="revoked" accept=".pdf,application/pdf">
+      <label for="revoked-proof">Proof file (JSON), only for a diploma issued in a class</label>
+      <input type="file" id="revoked-proof" accept=".json,application/json">
+      <label for="reason">Reason</label>
+      <select id="reason"></select>
+      <button id="revoke" type="button" class="danger" disabled>Revoke this diploma</button>
+      <div id="revoke-result" class="result" role="status" hidden></div>
+    </section>
+  </main>
+</body>
+</html>
