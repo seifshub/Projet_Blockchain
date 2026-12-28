@@ -14,6 +14,8 @@ NODES=(university ministry verifier)
 declare -A P2P_PORT=([university]=30303 [ministry]=30304 [verifier]=30305)
 declare -A HTTP_PORT=([university]=8042 [ministry]=8043 [verifier]=8044)
 declare -A AUTH_PORT=([university]=8551 [ministry]=8552 [verifier]=8553)
+# The recruiter's page (app/verifier), allowed to read the verifier node from a browser.
+RECRUITER_PAGE=http://127.0.0.1:3002,http://localhost:3002
 
 die() { echo "Error: $*" >&2; exit 1; }
 
