@@ -24,3 +24,7 @@ __pycache__/
 
 # Lab reports name other students: kept locally only
 docs/reference/tp/
+
+# Files produced when trying the application
+/demo/
+/proofs/
