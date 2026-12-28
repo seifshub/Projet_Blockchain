@@ -17,7 +17,6 @@ a whole class) is written on-chain; the PDF files never leave the university.
 | Hardhat, OpenZeppelin Contracts, ethers | 3.25.0, 5.6.1, 6.18.0 (exact versions in `package.json`) |
 
 All commands below run in the Ubuntu (WSL) terminal, from the repository root.
-On this machine that is `cd /mnt/c/Projet_Blockchain`.
 
 ## Nodes
 

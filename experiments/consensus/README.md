@@ -1,6 +1,6 @@
 # First consensus measurements: PoW (Ethash) and PoA (Clique)
 
-Week 1 measurements, taken on 26 December 2026 with Geth 1.11.6. Mean ± standard deviation:
+Week 1 measurements, taken with Geth 1.11.6. Mean ± standard deviation:
 
 | | PoW | PoA |
 |---|---|---|
