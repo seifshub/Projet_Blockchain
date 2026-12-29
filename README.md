@@ -169,8 +169,9 @@ right markers.
 
 [test/CertificateRegistry.js](test/CertificateRegistry.js) covers the eight cases of the
 brief, then roles, batches, revocation rules and the Merkle convention, which is also
-recomputed by hand. Tests run on a simulated network with London rules, like our own
-networks.
+recomputed by hand. [test/application.js](test/application.js) covers the application:
+the validation scenarios of the brief, forged contracts and malformed proof files. Tests
+run on a simulated network with London rules, like our own networks.
 
 ## 6. Deployment on our networks
 
@@ -219,11 +220,77 @@ without the ISSUER role are all refused. Its output on both networks is in
   the same length, the values of the hashes only change the cost by a few dozen gas.
 - Issuing 10 diplomas one by one would cost about 506,680 gas, over 4 times the batch. The
   cost of a batch does not depend on its size, so the gap grows with the class.
-
 - The first batch also pays to initialise the batch counter; later ones cost about 98,800.
 
 `npx hardhat test --gas-stats` reports the gas of every function over the test suite, on
 batches of other sizes ([report](docs/evidence/week-2/test-report.txt)).
+
+## 7. Application
+
+Two local web pages in plain JavaScript with ethers.js, one per organisation. With a
+network running and the contract deployed, start each one in its own terminal:
+
+```bash
+node app/issuer/server.js poa   # university: http://127.0.0.1:3001 (pow or poa)
+node app/verifier/server.js     # recruiter:  http://127.0.0.1:3002 (finds the network itself)
+```
+
+| | Issuing application | Verification application |
+|---|---|---|
+| Node | University (8042) | Verifier (8044) |
+| Account | ISSUER, signs the transactions | None |
+| Input | PDF files | One PDF, and its proof file if it was issued in a class |
+| Result | Issues one by one or as a class, writes the proof files, revokes | Valid, Revoked, Unknown or invalid |
+
+`node scripts/make-diplomas.js demo/1` creates 12 new fictional diplomas to try it. A
+diploma can only be issued once, so use a new folder each time.
+
+### How it works
+
+- **Fingerprints** are computed in the browser: the PDF never leaves the page.
+- **Issuing**: a local server holds the ISSUER key, decrypted in memory only. It builds the
+  Merkle tree and sends the transaction. It refuses requests that do not come from its own
+  page, because any website open in the browser can send requests to 127.0.0.1.
+- **Proof files** are written in `proofs/<network>/`. Choosing the same class again
+  recreates them without a new transaction.
+- **Verifying**: the page queries the verifier node directly, with read-only calls: no
+  transaction, no gas. `--http.corsdomain` lets this page, and no other site, read that node.
+- **The proof file is not trusted**: the fingerprint comes from the PDF, and the contract
+  address and chain ID come from [deployments/](deployments/). Otherwise a forger could
+  deploy their own contract and supply a proof that matches it.
+- If the node does not answer, the page says that the verification is impossible, never that
+  the diploma is invalid. It also warns when the node has received no block for 2 minutes,
+  since a recent revocation could be missing.
+
+### Proof file
+
+One JSON file per diploma of a class, without any personal data:
+
+| Field | Content |
+|---|---|
+| `batchId` | Batch number in the contract |
+| `fingerprint` | SHA-256 of the PDF |
+| `proof` | Ordered list of hashes, from the leaf to the root |
+| `root` | Merkle root of the class |
+| `contractAddress`, `chainId` | Contract and network where the class was issued |
+
+### Validation scenarios
+
+[samples/](samples/) contains 12 fictional diplomas and the proof files of the class for
+each network. On our networks they are already issued and can be verified directly:
+
+| Scenario | Files | Expected result |
+|---|---|---|
+| 1. Issued by the university | `diplomas/single/diploma-11.pdf` | Valid |
+| 2. Modified PDF | `modified/diploma-11.pdf` (one byte added) | Unknown or invalid |
+| 3. Revoked diploma | `diplomas/single/diploma-12.pdf` | Revoked |
+| 4. Unauthorised account | `node scripts/scenario.js poa`, part 2 | Transaction refused |
+| 5. Issued in a class | `diplomas/class/diploma-01.pdf` and its file in `proofs/` | Valid |
+| 6. Modified Merkle proof | `diplomas/class/diploma-01.pdf` and its file in `modified/` | Unknown or invalid |
+
+`diploma-10` was also revoked, which does not affect the rest of its class. On a new
+network, issue the samples again: the contract address in the proof files will differ.
+Recorded results are in [docs/evidence/week-3/](docs/evidence/week-3/).
 
 ## Documents
 
@@ -232,6 +299,7 @@ batches of other sizes ([report](docs/evidence/week-2/test-report.txt)).
   scientific work (in French)
 - [Week 1 synchronisation evidence](docs/evidence/week-1/)
 - [Week 2 deployment, scenario and test evidence](docs/evidence/week-2/)
+- [Week 3 application evidence](docs/evidence/week-3/)
 
 ## Files outside the repository
 
