@@ -1,4 +1,5 @@
-// Page of the recruiter. It reads the verifier node directly, with eth_call only.
+// Page of the recruiter. It reads the verifier node directly, with read-only calls:
+// eth_call for the contract, plus the chain ID, the contract code and the latest block.
 import { Contract, FetchRequest, JsonRpcProvider } from "./ethers.js";
 import { parseProofFile, ProofFileError } from "./proof.js";
 import { $, facts, locked, readPdf, REASONS, show } from "./ui.js";

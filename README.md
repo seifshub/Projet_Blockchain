@@ -27,7 +27,7 @@ All commands below run in the Ubuntu (WSL) terminal, from the repository root.
 | `verifier` | Recruiter's node: answers read calls, produces blocks | 30305 | 8044 | 8553 |
 
 The verifier takes part in the consensus but holds no contract role: the
-application only sends it `eth_call` requests.
+application only sends it read-only requests (`eth_call` for the contract).
 
 ## 1. Install Geth
 
