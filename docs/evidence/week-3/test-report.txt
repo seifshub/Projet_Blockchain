@@ -1,0 +1,68 @@
+
+Compiled 1 Solidity file with solc 0.8.28 (evm target: paris)
+
+Running Solidity tests
+
+
+Running Mocha tests
+
+
+  CertificateRegistry
+    The eight cases of the brief
+      ✔ 1. issues a diploma
+      ✔ 2. rejects a second issuance of the same diploma
+      ✔ 3. rejects issuance by an unauthorised account
+      ✔ 4. verifies a diploma
+      ✔ 5. revokes a diploma with a reason
+      ✔ 6. reports a revoked diploma as revoked
+      ✔ 7. accepts a valid Merkle proof for every diploma of a batch
+      ✔ 8. rejects an incorrect Merkle proof
+    Roles
+      ✔ gives ADMIN to the ministry only and ISSUER to the university only
+      ✔ does not let the ministry issue or revoke diplomas
+      ✔ lets only the ministry approve and remove an issuer
+    Batches
+      ✔ records the batch and emits an event
+      ✔ rejects a duplicate, an empty batch and an unauthorised account
+      ✔ revokes one diploma without affecting the rest of the batch
+      ✔ cannot revoke a diploma that is not in the batch
+    Revocation rules
+      ✔ rejects an unknown diploma, a second revocation and an unauthorised account
+      ✔ rejects a reason outside the list
+      ✔ does not let a revoked diploma be issued again
+      ✔ rejects an empty fingerprint
+    Merkle convention
+      ✔ gives the same leaves in the contract, the application and by hand
+      ✔ gives the same root for two diplomas, whatever their order
+      ✔ works for every batch size from 1 to 9 (70ms)
+      ✔ does not accept an inner node of the tree as a diploma
+      ✔ refuses to build a batch containing the same diploma twice
+
+  Application
+    Validation scenarios of the brief
+      ✔ 1. verifies a diploma issued individually
+      ✔ 2. rejects a modified PDF, with or without a proof file
+      ✔ 3. reports a revoked diploma with its reason, without affecting its class
+      ✔ 4. does not let an unauthorised account issue diplomas
+      ✔ 5. verifies every diploma of a class with its proof file
+      ✔ 6. rejects a proof file with any field modified
+    Recruiter
+      ✔ does not trust a forged contract with a valid proof
+      ✔ throws instead of answering Unknown when the node does not answer
+      ✔ can only read the contract
+    Issuing
+      ✔ recreates the proof files of a class without a new transaction, in any order
+      ✔ recognises a class already issued
+      ✔ refuses duplicates and diplomas already issued or revoked
+      ✔ asks for the proof file to revoke a diploma of a class
+      ✔ continues after a refusal and handles simultaneous requests
+    Proof file
+      ✔ contains exactly the fields of the brief
+      ✔ rejects a malformed file
+
+
+  40 passing (650ms)
+
+
+40 passing (40 mocha)
+
