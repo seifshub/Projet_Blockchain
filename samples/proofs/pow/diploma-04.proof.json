@@ -1,0 +1,12 @@
+{
+  "batchId": 2,
+  "fingerprint": "0x0b247eaa414be5e6859667bf5725b745f5f342896ad6a3279e876d6715d2d228",
+  "proof": [
+    "0xa42ffa0a4e5b63d95584dc83cd4bab7c99f4c5f3ca748bf7c19432e3a66aadf9",
+    "0x7ddb5b6be7a0ac440bc2a54abf626513761210444e287368eb44a95c4e310f40",
+    "0xc8b9bc2972fbf0257b7984a1e52cf8aba6b216f48f0755f3a19e1cb9d603bd26"
+  ],
+  "root": "0xf5e620175db766deefc645c46f35dd3cf91415fc0007fd93018d82a827a21ecc",
+  "contractAddress": "0x7D5BBBdbE32387AaF070126f4f207414c2F11283",
+  "chainId": 42
+}
