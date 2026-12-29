@@ -1,0 +1,13 @@
+"Chain reorg detected" messages in Geth's logs during the PoW tests (times removed).
+number = last common block, drop = blocks discarded, add = blocks adopted.
+
+University node
+  number=47 drop=7 dropfrom=7a7784..986bc8 add=7 addfrom=860b4a..e8e73e   test 2, run 3
+  number=65 drop=5 dropfrom=495106..b69259 add=5 addfrom=62901e..18ac64   test 3, run 2
+  number=73 drop=1 dropfrom=a2ff9a..a6e0aa add=2 addfrom=67749c..9a1fd7   test 3, run 3
+
+Verifier node
+  number=14 drop=1 dropfrom=e5b18a..3cb816 add=1 addfrom=66050b..827786   after a restart
+  number=30 drop=7 dropfrom=e58af5..1813be add=7 addfrom=e4d774..ee3ab9   test 2, run 1
+  number=38 drop=4 dropfrom=253ef9..5a11c4 add=5 addfrom=56671f..7ace5a   test 2, run 2
+  number=95 drop=1 dropfrom=1536da..a72208 add=1 addfrom=68c1bb..4b6e9d   test 4, normal fork

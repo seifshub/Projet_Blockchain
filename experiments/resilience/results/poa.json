@@ -1,0 +1,111 @@
+{
+  "network": "poa",
+  "stoppedNode": [
+    {
+      "blocksMissed": 8,
+      "resyncSeconds": 9.6
+    },
+    {
+      "blocksMissed": 10,
+      "resyncSeconds": 9.6
+    },
+    {
+      "blocksMissed": 8,
+      "resyncSeconds": 9.6
+    }
+  ],
+  "disconnectedNode": [
+    {
+      "answerWhileDisconnected": "Valid",
+      "lastBlockAgeSeconds": 31,
+      "ownBlocks": 1,
+      "discardedBlocks": 1,
+      "resyncSeconds": 0.9
+    },
+    {
+      "answerWhileDisconnected": "Valid",
+      "lastBlockAgeSeconds": 35,
+      "ownBlocks": 0,
+      "discardedBlocks": 0,
+      "resyncSeconds": 0.9
+    },
+    {
+      "answerWhileDisconnected": "Valid",
+      "lastBlockAgeSeconds": 30,
+      "ownBlocks": 1,
+      "discardedBlocks": 1,
+      "resyncSeconds": 1.2
+    }
+  ],
+  "partition": [
+    {
+      "statusDuringPartition": {
+        "university": "Valid",
+        "ministry": "Unknown",
+        "verifier": "Unknown"
+      },
+      "blocksUniversity": 1,
+      "blocksMinistry": 6,
+      "discarded": {
+        "university": 1,
+        "ministry": 0
+      },
+      "resyncSeconds": 1.3,
+      "diplomaBlockDuring": 57,
+      "diplomaBlockAfter": 63,
+      "validOnVerifierSeconds": 4.3
+    },
+    {
+      "statusDuringPartition": {
+        "university": "Unknown",
+        "ministry": "Unknown",
+        "verifier": "Unknown"
+      },
+      "blocksUniversity": 0,
+      "blocksMinistry": 6,
+      "discarded": {
+        "university": 0,
+        "ministry": 0
+      },
+      "resyncSeconds": 1.1,
+      "diplomaBlockDuring": null,
+      "diplomaBlockAfter": 70,
+      "validOnVerifierSeconds": 4
+    },
+    {
+      "statusDuringPartition": {
+        "university": "Unknown",
+        "ministry": "Unknown",
+        "verifier": "Unknown"
+      },
+      "blocksUniversity": 0,
+      "blocksMinistry": 6,
+      "discarded": {
+        "university": 0,
+        "ministry": 0
+      },
+      "resyncSeconds": 1.1,
+      "diplomaBlockDuring": null,
+      "diplomaBlockAfter": 77,
+      "validOnVerifierSeconds": 4.4
+    }
+  ],
+  "producers": [
+    {
+      "running": 3,
+      "blocks": 11,
+      "seconds": 60
+    },
+    {
+      "running": 2,
+      "blocks": 11,
+      "seconds": 60
+    },
+    {
+      "running": 1,
+      "blocks": 0,
+      "seconds": 60
+    }
+  ],
+  "nextBlockAfterMinistryRestartSeconds": 0.6
+}

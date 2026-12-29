@@ -1,0 +1,111 @@
+{
+  "network": "pow",
+  "stoppedNode": [
+    {
+      "blocksMissed": 7,
+      "resyncSeconds": 9.7
+    },
+    {
+      "blocksMissed": 8,
+      "resyncSeconds": 9.5
+    },
+    {
+      "blocksMissed": 7,
+      "resyncSeconds": 9.5
+    }
+  ],
+  "disconnectedNode": [
+    {
+      "answerWhileDisconnected": "Valid",
+      "lastBlockAgeSeconds": 23,
+      "ownBlocks": 7,
+      "discardedBlocks": 7,
+      "resyncSeconds": 1.2
+    },
+    {
+      "answerWhileDisconnected": "Valid",
+      "lastBlockAgeSeconds": 18,
+      "ownBlocks": 4,
+      "discardedBlocks": 4,
+      "resyncSeconds": 1.2
+    },
+    {
+      "answerWhileDisconnected": "Valid",
+      "lastBlockAgeSeconds": 12,
+      "ownBlocks": 9,
+      "discardedBlocks": 0,
+      "resyncSeconds": 1.2
+    }
+  ],
+  "partition": [
+    {
+      "statusDuringPartition": {
+        "university": "Unknown",
+        "ministry": "Unknown",
+        "verifier": "Unknown"
+      },
+      "blocksUniversity": 0,
+      "blocksMinistry": 6,
+      "discarded": {
+        "university": 0,
+        "ministry": 0
+      },
+      "resyncSeconds": 1.2,
+      "diplomaBlockDuring": null,
+      "diplomaBlockAfter": 64,
+      "validOnVerifierSeconds": 8.6
+    },
+    {
+      "statusDuringPartition": {
+        "university": "Valid",
+        "ministry": "Unknown",
+        "verifier": "Unknown"
+      },
+      "blocksUniversity": 5,
+      "blocksMinistry": 6,
+      "discarded": {
+        "university": 5,
+        "ministry": 0
+      },
+      "resyncSeconds": 1.2,
+      "diplomaBlockDuring": 66,
+      "diplomaBlockAfter": 73,
+      "validOnVerifierSeconds": 26.1
+    },
+    {
+      "statusDuringPartition": {
+        "university": "Valid",
+        "ministry": "Unknown",
+        "verifier": "Unknown"
+      },
+      "blocksUniversity": 1,
+      "blocksMinistry": 6,
+      "discarded": {
+        "university": 1,
+        "ministry": 0
+      },
+      "resyncSeconds": 1.3,
+      "diplomaBlockDuring": 74,
+      "diplomaBlockAfter": 80,
+      "validOnVerifierSeconds": 17.4
+    }
+  ],
+  "producers": [
+    {
+      "running": 3,
+      "blocks": 14,
+      "seconds": 120
+    },
+    {
+      "running": 2,
+      "blocks": 11,
+      "seconds": 120
+    },
+    {
+      "running": 1,
+      "blocks": 7,
+      "seconds": 120
+    }
+  ],
+  "nextBlockAfterMinistryRestartSeconds": 9.9
+}

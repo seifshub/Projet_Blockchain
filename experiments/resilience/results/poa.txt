@@ -1,0 +1,147 @@
+# Resilience tests on poa, temporary copy of the network
+    university block 6    0x1f4e157691  peers 2  waiting tx 0
+    ministry   block 6    0x1f4e157691  peers 2  waiting tx 0
+    verifier   block 6    0x1f4e157691  peers 2  waiting tx 0
+
+## Run 1 of 3
+# Test 1: the verifier is stopped, a diploma is issued, the verifier restarts
+[   0 s] $ bash network/poa/stop.sh verifier
+[   3 s] diploma issued by the university while the verifier is stopped
+    university block 13   0x407d64e4c3  peers 1  waiting tx 0  diploma: Valid
+    ministry   block 13   0x407d64e4c3  peers 1  waiting tx 0  diploma: Valid
+    verifier   stopped
+[  35 s] $ bash network/poa/start.sh verifier
+[  46 s] verifier synchronised 9.6 s after its restart, 8 blocks recovered
+    university block 14   0x275ae05da6  peers 2  waiting tx 0  diploma: Valid
+    ministry   block 14   0x275ae05da6  peers 2  waiting tx 0  diploma: Valid
+    verifier   block 14   0x275ae05da6  peers 2  waiting tx 0  diploma: Valid
+
+## Run 2 of 3
+# Test 1: the verifier is stopped, a diploma is issued, the verifier restarts
+[  46 s] $ bash network/poa/stop.sh verifier
+[  52 s] diploma issued by the university while the verifier is stopped
+    university block 22   0x109a46bf71  peers 1  waiting tx 0  diploma: Valid
+    ministry   block 22   0x109a46bf71  peers 1  waiting tx 0  diploma: Valid
+    verifier   stopped
+[  85 s] $ bash network/poa/start.sh verifier
+[  95 s] verifier synchronised 9.6 s after its restart, 10 blocks recovered
+    university block 24   0x26ca9cdcd1  peers 2  waiting tx 0  diploma: Valid
+    ministry   block 24   0x26ca9cdcd1  peers 2  waiting tx 0  diploma: Valid
+    verifier   block 24   0x26ca9cdcd1  peers 2  waiting tx 0  diploma: Valid
+
+## Run 3 of 3
+# Test 1: the verifier is stopped, a diploma is issued, the verifier restarts
+[  95 s] $ bash network/poa/stop.sh verifier
+[  99 s] diploma issued by the university while the verifier is stopped
+    university block 31   0xb7b252fde3  peers 1  waiting tx 0  diploma: Valid
+    ministry   block 31   0xb7b252fde3  peers 1  waiting tx 0  diploma: Valid
+    verifier   stopped
+[ 131 s] $ bash network/poa/start.sh verifier
+[ 141 s] verifier synchronised 9.6 s after its restart, 8 blocks recovered
+    university block 32   0x4054b59f26  peers 2  waiting tx 0  diploma: Valid
+    ministry   block 32   0x4054b59f26  peers 2  waiting tx 0  diploma: Valid
+    verifier   block 32   0x4054b59f26  peers 2  waiting tx 0  diploma: Valid
+
+## Run 1 of 3
+# Test 2: the verifier keeps running but is disconnected while a diploma is revoked
+[ 143 s] $ bash network/partition.sh poa split verifier
+[ 149 s] diploma revoked by the university, which the verifier cannot see
+    university block 40   0x744ed9a588  peers 1  waiting tx 0  diploma: Revoked
+    ministry   block 40   0x744ed9a588  peers 1  waiting tx 0  diploma: Revoked
+    verifier   block 34   0x51690856e5  peers 0  waiting tx 0  diploma: Valid
+[ 180 s] the disconnected verifier answers Valid; its last block is 31 s old
+[ 180 s] $ bash network/partition.sh poa join verifier
+[ 181 s] all nodes agree 0.9 s after reconnection; 1 blocks of the verifier were discarded
+    university block 40   0x744ed9a588  peers 2  waiting tx 0  diploma: Revoked
+    ministry   block 40   0x744ed9a588  peers 2  waiting tx 0  diploma: Revoked
+    verifier   block 40   0x744ed9a588  peers 2  waiting tx 0  diploma: Revoked
+
+## Run 2 of 3
+# Test 2: the verifier keeps running but is disconnected while a diploma is revoked
+[ 184 s] $ bash network/partition.sh poa split verifier
+[ 189 s] diploma revoked by the university, which the verifier cannot see
+    university block 48   0x85eaadd055  peers 1  waiting tx 0  diploma: Revoked
+    ministry   block 48   0x85eaadd055  peers 1  waiting tx 0  diploma: Revoked
+    verifier   block 41   0xe7174f097a  peers 0  waiting tx 0  diploma: Valid
+[ 221 s] the disconnected verifier answers Valid; its last block is 35 s old
+[ 221 s] $ bash network/partition.sh poa join verifier
+[ 222 s] all nodes agree 0.9 s after reconnection; 0 blocks of the verifier were discarded
+    university block 48   0x85eaadd055  peers 2  waiting tx 0  diploma: Revoked
+    ministry   block 48   0x85eaadd055  peers 2  waiting tx 0  diploma: Revoked
+    verifier   block 48   0x85eaadd055  peers 2  waiting tx 0  diploma: Revoked
+
+## Run 3 of 3
+# Test 2: the verifier keeps running but is disconnected while a diploma is revoked
+[ 226 s] $ bash network/partition.sh poa split verifier
+[ 235 s] diploma revoked by the university, which the verifier cannot see
+    university block 56   0x9c6035ad2c  peers 1  waiting tx 0  diploma: Revoked
+    ministry   block 56   0x9c6035ad2c  peers 1  waiting tx 0  diploma: Revoked
+    verifier   block 50   0x6c76f9649e  peers 0  waiting tx 0  diploma: Valid
+[ 263 s] the disconnected verifier answers Valid; its last block is 30 s old
+[ 263 s] $ bash network/partition.sh poa join verifier
+[ 264 s] all nodes agree 1.2 s after reconnection; 1 blocks of the verifier were discarded
+    university block 56   0x9c6035ad2c  peers 2  waiting tx 0  diploma: Revoked
+    ministry   block 56   0x9c6035ad2c  peers 2  waiting tx 0  diploma: Revoked
+    verifier   block 56   0x9c6035ad2c  peers 2  waiting tx 0  diploma: Revoked
+
+## Run 1 of 3
+# Test 3: the university is cut off, and issues a diploma on its side
+[ 264 s] $ bash network/partition.sh poa split university
+[ 266 s] diploma sent to the university node
+    university block 57   0x81f1112f88  peers 0  waiting tx 0  diploma: Valid
+    ministry   block 62   0x0c2b087a10  peers 1  waiting tx 0  diploma: Unknown
+    verifier   block 62   0x0c2b087a10  peers 1  waiting tx 0  diploma: Unknown
+[ 296 s] $ bash network/partition.sh poa join university
+[ 297 s] all nodes agree 1.3 s after reconnection; discarded blocks: university 1, ministry 0
+    university block 62   0x0c2b087a10  peers 2  waiting tx 1  diploma: Unknown
+    ministry   block 62   0x0c2b087a10  peers 2  waiting tx 1  diploma: Unknown
+    verifier   block 62   0x0c2b087a10  peers 2  waiting tx 1  diploma: Unknown
+[ 300 s] diploma valid on the verifier 4.3 s after reconnection, in block 63 (during the partition: block 57 of the university)
+
+## Run 2 of 3
+# Test 3: the university is cut off, and issues a diploma on its side
+[ 300 s] $ bash network/partition.sh poa split university
+[ 302 s] diploma sent to the university node
+    university block 63   0xc777d15b64  peers 0  waiting tx 1  diploma: Unknown
+    ministry   block 69   0x984c493582  peers 1  waiting tx 0  diploma: Unknown
+    verifier   block 69   0x984c493582  peers 1  waiting tx 0  diploma: Unknown
+[ 333 s] $ bash network/partition.sh poa join university
+[ 334 s] all nodes agree 1.1 s after reconnection; discarded blocks: university 0, ministry 0
+    university block 69   0x984c493582  peers 2  waiting tx 1  diploma: Unknown
+    ministry   block 69   0x984c493582  peers 2  waiting tx 1  diploma: Unknown
+    verifier   block 69   0x984c493582  peers 2  waiting tx 1  diploma: Unknown
+[ 337 s] diploma valid on the verifier 4 s after reconnection, in block 70 (during the partition: waiting)
+
+## Run 3 of 3
+# Test 3: the university is cut off, and issues a diploma on its side
+[ 337 s] $ bash network/partition.sh poa split university
+[ 338 s] diploma sent to the university node
+    university block 70   0xeb090a6e6c  peers 0  waiting tx 1  diploma: Unknown
+    ministry   block 76   0xc6b8a979f5  peers 1  waiting tx 0  diploma: Unknown
+    verifier   block 76   0xc6b8a979f5  peers 1  waiting tx 0  diploma: Unknown
+[ 369 s] $ bash network/partition.sh poa join university
+[ 371 s] all nodes agree 1.1 s after reconnection; discarded blocks: university 0, ministry 0
+    university block 76   0xc6b8a979f5  peers 2  waiting tx 1  diploma: Unknown
+    ministry   block 76   0xc6b8a979f5  peers 2  waiting tx 1  diploma: Unknown
+    verifier   block 76   0xc6b8a979f5  peers 2  waiting tx 1  diploma: Unknown
+[ 374 s] diploma valid on the verifier 4.4 s after reconnection, in block 77 (during the partition: waiting)
+
+# Test 4: block production with 3, 2 and 1 nodes, 60 s each
+[ 437 s] 3 nodes running: 11 blocks in 60 s
+[ 437 s] $ bash network/poa/stop.sh verifier
+[ 501 s] 2 nodes running: 11 blocks in 60 s
+[ 501 s] $ bash network/poa/stop.sh ministry
+[ 502 s] diploma sent with only the university running
+[ 565 s] 1 node running: 0 blocks in 60 s
+[ 565 s] the diploma is still waiting
+    university block 100  0xbdc2468844  peers 0  waiting tx 1  diploma: Unknown
+    ministry   stopped
+    verifier   stopped
+[ 565 s] $ bash network/poa/start.sh ministry
+[ 571 s] two nodes again: next block 0.6 s after the ministry's restart, diploma in block 102
+[ 571 s] $ bash network/poa/start.sh verifier
+    university block 103  0xf1ea7c7ab0  peers 2  waiting tx 0  diploma: Valid
+    ministry   block 103  0xf1ea7c7ab0  peers 2  waiting tx 0  diploma: Valid
+    verifier   block 103  0xf1ea7c7ab0  peers 2  waiting tx 0  diploma: Valid
+
+# All tests completed
