@@ -1,4 +1,6 @@
-# First consensus measurements: PoW (Ethash) and PoA (Clique)
+# Consensus measurements: PoW (Ethash) and PoA (Clique)
+
+## First run
 
 Week 1 measurements, taken with Geth 1.11.6. Mean ± standard deviation:
 
@@ -12,6 +14,33 @@ Week 1 measurements, taken with Geth 1.11.6. Mean ± standard deviation:
 Extreme values, figures per node, sample sizes and measurement conditions are in
 [results/tables.md](results/tables.md). The raw data is in `results/pow.json` and
 `results/poa.json`.
+
+## Second run
+
+The same measurements were repeated in week 4, to check that they are reproducible:
+
+| | PoW, run 1 | PoW, run 2 | PoA, run 1 | PoA, run 2 |
+|---|---|---|---|---|
+| Time between two blocks, s | 4.75 ± 4.84 | 4.41 ± 3.43 | 4.99 ± 0.41 | 4.95 ± 0.59 |
+| Interval between block timestamps, s | 4.85 ± 4.63 | 4.44 ± 3.44 | 5.00 ± 0.00 | 5.00 ± 0.00 |
+| Confirmation delay, s | 6.05 ± 3.95 | 4.01 ± 2.96 | 3.36 ± 1.05 | 2.83 ± 1.35 |
+| CPU per node, % of one core | 100.3 | 100.7 | 0.3 | 0.2 |
+
+![Block time and confirmation delay](results/delays.png)
+
+![CPU load](results/cpu.png)
+
+- **PoA repeats almost exactly.** PoW varies more from one run to the next: its confirmation
+  delay went from 6.05 to 4.01 s with the same settings, by chance alone.
+- Over the two runs together (40 transactions per network), the confirmation delay is
+  5.03 ± 3.60 s in PoW and 3.09 ± 1.22 s in PoA. PoA stays faster, and the gap is larger
+  than the uncertainty on the means (± 0.57 s and ± 0.19 s).
+- The verifier briefly switched branch once in PoA, when two signers proposed a block at the
+  same height. Clique solves this by itself: only one of the two blocks is kept.
+
+Raw data: `results/pow-run2.json` and `results/poa-run2.json`. The graphs are drawn by
+[plot.py](plot.py), which needs matplotlib. The sections below describe the method and the
+first run.
 
 ## Method
 
