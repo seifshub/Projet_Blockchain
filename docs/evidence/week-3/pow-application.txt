@@ -1,0 +1,49 @@
+Validation scenarios with the two applications, both pages used in a browser.
+PoW network, chain 42
+Official registry 0x7D5BBBdbE32387AaF070126f4f207414c2F11283
+Files: samples/
+
+Scenario 1: a diploma issued by the university node is verified from the verifier node
+  OK   diploma-11 before issuance: Unknown or invalid diploma (No diploma with this fingerprint: the PDF was modified, was never issued, or needs its proof file)
+       university: 2 diplomas issued individually, total gas 101,324
+  OK   diploma-11 after issuance: Valid diploma (Issued individually and not revoked)
+
+Scenario 2: a modified PDF is rejected
+  OK   diploma-11 with one byte added: Unknown or invalid diploma (No diploma with this fingerprint: the PDF was modified, was never issued, or needs its proof file)
+
+Scenario 3: a revoked diploma is reported as revoked
+  OK   diploma-12 before revocation: Valid diploma (Issued individually and not revoked)
+       university: diploma-12.pdf is revoked, block 182, gas 51,536
+  OK   diploma-12 after revocation: Revoked diploma (The university issued this diploma, then revoked it, reason: Fraud)
+
+Scenario 4: an unauthorised account cannot issue a diploma
+  (node scripts/scenario.js pow, part 2: transaction really sent by the ministry's account)
+  OK   same diploma twice: AlreadyIssued
+  OK   issuance by the ministry, not an issuer (transaction status): 0
+  OK   its diploma: Unknown
+
+Scenario 5: a diploma issued in a class is verified with its Merkle proof
+       university: Class issued: batch 2, block 183, gas 98,771
+       root 0xf5e620175db766deefc645c46f35dd3cf91415fc0007fd93018d82a827a21ecc
+  OK   diploma-01 with its proof file: Valid diploma (Issued in batch 2 and not revoked)
+  OK   diploma-02 with its proof file: Valid diploma (Issued in batch 2 and not revoked)
+  OK   diploma-03 with its proof file: Valid diploma (Issued in batch 2 and not revoked)
+  OK   diploma-04 with its proof file: Valid diploma (Issued in batch 2 and not revoked)
+  OK   diploma-05 with its proof file: Valid diploma (Issued in batch 2 and not revoked)
+  OK   diploma-06 with its proof file: Valid diploma (Issued in batch 2 and not revoked)
+  OK   diploma-07 with its proof file: Valid diploma (Issued in batch 2 and not revoked)
+  OK   diploma-08 with its proof file: Valid diploma (Issued in batch 2 and not revoked)
+  OK   diploma-09 with its proof file: Valid diploma (Issued in batch 2 and not revoked)
+  OK   diploma-10 with its proof file: Valid diploma (Issued in batch 2 and not revoked)
+  OK   diploma-01 without its proof file: Unknown or invalid diploma (No diploma with this fingerprint: the PDF was modified, was never issued, or needs its proof file)
+
+Scenario 6: a modified Merkle proof is rejected
+  OK   diploma-01, one character of the proof changed: Unknown or invalid diploma (The Merkle proof is incorrect)
+  OK   diploma-01 with the proof file of diploma-02: Unknown or invalid diploma (The proof file does not match this PDF: the PDF was modified, or the file belongs to another diploma)
+
+Revocation inside a class
+       university: diploma-10.pdf is revoked, block 194, gas 55,038
+  OK   diploma-10: Revoked diploma (The university issued this diploma, then revoked it, reason: Issued in error)
+  OK   diploma-09, same class: Valid diploma (Issued in batch 2 and not revoked)
+
+All results are as expected
