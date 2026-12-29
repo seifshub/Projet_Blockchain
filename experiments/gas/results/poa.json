@@ -1,0 +1,68 @@
+{
+  "network": "poa",
+  "geth": "Geth/university/v1.11.6-stable-ea9e62ca/linux-amd64/go1.20.3",
+  "contract": "0xb100F0B76c47A3145e43bd04a30D6E096801596b",
+  "deploymentGas": 959602,
+  "individual": [
+    {
+      "diplomas": 10,
+      "transactions": 10,
+      "totalGas": 506680,
+      "minGas": 50668,
+      "maxGas": 50668
+    },
+    {
+      "diplomas": 50,
+      "transactions": 50,
+      "totalGas": 2533292,
+      "minGas": 50656,
+      "maxGas": 50668
+    },
+    {
+      "diplomas": 100,
+      "transactions": 100,
+      "totalGas": 5066668,
+      "minGas": 50656,
+      "maxGas": 50668
+    }
+  ],
+  "firstBatchGas": 115883,
+  "batches": [
+    {
+      "diplomas": 2,
+      "gas": 98783,
+      "proofHashes": 1,
+      "revokeOneGas": 53530
+    },
+    {
+      "diplomas": 10,
+      "gas": 98783,
+      "proofHashes": 4,
+      "revokeOneGas": 55785
+    },
+    {
+      "diplomas": 50,
+      "gas": 98783,
+      "proofHashes": 6,
+      "revokeOneGas": 57295
+    },
+    {
+      "diplomas": 100,
+      "gas": 98771,
+      "proofHashes": 7,
+      "revokeOneGas": 58042
+    },
+    {
+      "diplomas": 500,
+      "gas": 98795,
+      "proofHashes": 9,
+      "revokeOneGas": 59572
+    },
+    {
+      "diplomas": 1000,
+      "gas": 98795,
+      "proofHashes": 10,
+      "revokeOneGas": 60331
+    }
+  ]
+}
