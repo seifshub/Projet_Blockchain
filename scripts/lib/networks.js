@@ -3,13 +3,11 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { Contract, JsonRpcProvider, Wallet } from "ethers";
+import { CHAIN_ID, loadDeployment, nodeUrl, REPO } from "./config.js";
 
-const REPO = join(import.meta.dirname, "../..");
+export { deploymentFile, loadDeployment } from "./config.js";
+
 const DATA_ROOT = process.env.DIPLOMA_DATA ?? join(homedir(), "diploma-network");
-const CHAIN_ID = { pow: 42, poa: 43 };
-const HTTP_PORT = { university: 8042, ministry: 8043, verifier: 8044 };
-
-export const nodeUrl = (node) => `http://127.0.0.1:${HTTP_PORT[node]}`;
 
 /** Reads the network name from the command line and checks it. */
 export function networkArgument() {
@@ -63,14 +61,6 @@ export function loadArtifact() {
   const path = join(REPO, "artifacts/contracts/CertificateRegistry.sol/CertificateRegistry.json");
   if (!existsSync(path)) throw new Error("Contract not compiled: run npx hardhat build first");
   return JSON.parse(readFileSync(path, "utf8"));
-}
-
-export const deploymentFile = (network) => join(REPO, "deployments", `${network}.json`);
-
-/** Address recorded by deploy.js, or null. */
-export function loadDeployment(network) {
-  const path = deploymentFile(network);
-  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
 }
 
 /** The deployed contract. `runner` is a provider (read only) or an account. */

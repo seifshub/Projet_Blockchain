@@ -5,7 +5,7 @@
 // computes the fingerprint and queries the recruiter's own node by itself: there is no
 // account, no key and no server of the university involved.
 import { join } from "node:path";
-import { loadDeployment, nodeUrl } from "../../scripts/lib/networks.js";
+import { loadDeployment, nodeUrl } from "../../scripts/lib/config.js";
 import { serve } from "../server.js";
 
 const PORT = 3002; // allowed by the verifier node, see RECRUITER_PAGE in network/common.sh
