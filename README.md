@@ -292,6 +292,29 @@ each network. On our networks they are already issued and can be verified direct
 network, issue the samples again: the contract address in the proof files will differ.
 Recorded results are in [docs/evidence/week-3/](docs/evidence/week-3/).
 
+## 8. Evaluation
+
+Graphs, tables and comments are in each folder. The `plot.py` scripts need matplotlib.
+
+| Study | Main result |
+|---|---|
+| [Consensus](experiments/consensus/README.md) | Similar block time, but PoA is regular, confirms faster and uses almost no processor |
+| [Gas](experiments/gas/README.md) | A class costs about 98,800 gas whatever its size; 100 individual diplomas cost 51 times more |
+| [Resilience](experiments/resilience/README.md) | No diploma is lost, but an isolated node gives outdated answers and recent blocks can be replaced |
+
+### Network partition
+
+Validation scenarios 7 and 8 of the brief can be played by hand, on a running network:
+
+```bash
+bash network/poa/stop.sh verifier          # 7. a node stops, then catches up
+bash network/poa/start.sh verifier
+
+bash network/partition.sh poa split        # 8. cut the university off from the two others
+bash network/status.sh poa                 #    0 peers, different blocks
+bash network/partition.sh poa join         #    reconnect, the nodes agree again
+```
+
 ## Documents
 
 - [Project brief](docs/Projet_Blockchain.pdf) (in French)
