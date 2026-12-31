@@ -1,0 +1,338 @@
+% Feasibility report. Compile with: latexmk -xelatex rapport.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Cambria}
+\setmonofont{Consolas}[Scale=0.9]
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+\usepackage{xcolor,graphicx,booktabs,array,caption,enumitem,titlesec,fancyhdr,float,needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\hypersetup{pdftitle={Garantir l'intégrité et l'authenticité des diplômes à l'aide d'une blockchain privée},
+  pdfauthor={Seifeddine Chouchane, Iyed Mdimegh, Eya Ben Ameur}}
+
+% ---- Look
+\definecolor{navy}{HTML}{1E3A5F}
+\definecolor{blue}{HTML}{257DE0}
+\definecolor{orange}{HTML}{F47230}
+\definecolor{soft}{HTML}{666666}
+\definecolor{pale}{HTML}{EEF4FB}
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{navy}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.6em}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.3em}
+\captionsetup{font=small,labelfont={bf,color=navy},skip=6pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\frenchsetup{StandardLists=true}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.4}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{soft}Registre de diplômes sur blockchain privée}
+\fancyhead[R]{\small\color{soft}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{{\color{soft}\hrule width\headwidth height\headrulewidth}}
+\newcommand{\chapitre}[1]{\clearpage\section{#1}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ Cover
+\begin{titlepage}
+\centering
+{\large Institut National des Sciences Appliquées et de Technologie\par}
+\vspace{0.3cm}
+{\large Génie Logiciel, 5\up{e} année\par}
+\vspace{4cm}
+{\color{navy}\rule{\textwidth}{1.2pt}\par}
+\vspace{0.7cm}
+{\LARGE\bfseries\color{navy} Garantir l'intégrité et l'authenticité\\[4pt] des diplômes à l'aide d'une blockchain privée\par}
+\vspace{0.5cm}
+{\Large Rapport de faisabilité\par}
+\vspace{0.5cm}
+{\color{navy}\rule{\textwidth}{1.2pt}\par}
+\vspace{2.5cm}
+{\large\textbf{Réalisé par}\\[8pt] Seifeddine Chouchane\\[3pt] Iyed Mdimegh\\[3pt] Eya Ben Ameur\par}
+\vspace{1.6cm}
+{\large\textbf{Encadré par}\\[8pt] Ilhem Abdelhedi Abdelmoula (cours)\\[3pt] Jihene Khoualdi (TP)\par}
+\vfill
+{\large Module Blockchain, année universitaire 2026/2027\par}
+\end{titlepage}
+
+\setcounter{page}{2}
+\tableofcontents
+
+% ---------------------------------------------------------------- Context
+\chapitre{Contexte et problématique}
+
+\subsection{Le problème}
+
+Un recruteur qui reçoit un diplôme au format PDF ne peut pas savoir s'il est authentique. Un PDF se copie et se modifie facilement : changer un nom, une mention ou une année ne laisse aucune trace visible. Pour être sûr, le recruteur doit contacter l'établissement et attendre sa réponse. Cette démarche est lente et dépend de la disponibilité de l'université.
+
+Une vérification fiable doit répondre à trois questions :
+\begin{itemize}
+\item \textbf{Intégrité} : le document a-t-il été modifié ?
+\item \textbf{Authenticité} : a-t-il bien été délivré par l'université ?
+\item \textbf{Statut} : a-t-il été annulé depuis ?
+\end{itemize}
+
+\subsection{L'idée étudiée}
+
+Chaque fichier possède une \emph{empreinte}, une suite de caractères calculée à partir de son contenu. Si un seul caractère du fichier change, l'empreinte change complètement. L'idée est d'inscrire l'empreinte de chaque diplôme dans un registre partagé entre l'université, le ministère et les recruteurs. Pour vérifier un diplôme, le recruteur calcule l'empreinte du PDF reçu et la cherche dans le registre.
+
+Ce registre est une blockchain privée : une fois inscrite, une information ne peut pas être modifiée discrètement par un seul des participants. Le diplôme lui-même n'y figure jamais.
+
+\subsection{Les questions de l'étude}
+
+Ce rapport évalue la faisabilité de cette solution à partir d'un prototype complet. Il cherche à répondre à quatre questions :
+\begin{enumerate}
+\item La solution permet-elle vraiment de détecter un faux diplôme, un diplôme modifié et un diplôme révoqué ?
+\item Combien coûte l'émission des diplômes, un par un ou par promotion entière ?
+\item Quel mécanisme de consensus choisir : la preuve de travail (PoW) ou la preuve d'autorité (PoA) ?
+\item Que se passe-t-il en cas de panne, de coupure du réseau ou d'attaque ?
+\end{enumerate}
+
+L'étude porte sur un réseau local de trois nœuds. Le déploiement en production, la gestion administrative des diplômes et l'identité numérique des étudiants sont hors du périmètre.
+
+% ------------------------------------------------------- State of the art
+\chapitre{État de l'art}
+
+\subsection{Les notions utiles}
+
+\begin{description}[style=nextline,leftmargin=1em,itemsep=4pt]
+\item[Empreinte SHA-256] Résumé de 64 caractères calculé à partir d'un fichier. Il est impossible en pratique de retrouver le fichier à partir de l'empreinte, ou de fabriquer un autre fichier ayant la même empreinte.
+\item[Blockchain] Registre copié sur plusieurs ordinateurs, les \emph{nœuds}. Les opérations, appelées \emph{transactions}, sont regroupées en blocs. Chaque bloc contient l'empreinte du précédent : modifier un ancien bloc se remarque immédiatement.
+\item[Contrat intelligent] Programme enregistré sur la blockchain et exécuté de la même façon par tous les nœuds. C'est lui qui applique les règles du registre, par exemple \og seule l'université peut émettre un diplôme \fg. Chaque opération a un coût, mesuré en \emph{gas}.
+\item[Consensus] Règle qui décide quel nœud crée le prochain bloc. Avec la \textbf{preuve de travail (PoW)}, les nœuds cherchent la solution d'un calcul difficile, et le premier qui la trouve crée le bloc. Avec la \textbf{preuve d'autorité (PoA)}, des nœuds connus et autorisés signent les blocs à tour de rôle.
+\item[Arbre de Merkle] Méthode pour résumer une liste d'empreintes en une seule, la \emph{racine}. On peut ensuite prouver qu'un diplôme fait partie de la liste avec quelques empreintes intermédiaires, sans montrer les autres diplômes.
+\end{description}
+
+\subsection{Les solutions existantes}
+
+\textbf{Blockcerts} est un standard ouvert développé par le MIT Media Lab et la société Learning Machine~\cite{baldi}. L'établissement inscrit sur une blockchain publique une seule racine de Merkle par promotion, donc le coût ne dépend pas du nombre de diplômés~\cite{bcfaq}. En revanche, l'identité de l'émetteur et la liste des diplômes révoqués se trouvent sur des pages web, en dehors de la blockchain~\cite{bcverif}.
+
+\textbf{EBSI} est l'infrastructure blockchain européenne, dont la vérification des diplômes est un cas d'usage~\cite{ebsiabout}. Elle inscrit surtout de quoi faire confiance aux émetteurs : une organisation, par exemple un ministère, accrédite les universités de son pays~\cite{ebsitrust}. Son réseau est réservé à des organisations connues et utilise un consensus de la famille PoA~\cite{besu}.
+
+\subsection{Les travaux scientifiques}
+
+\begin{itemize}
+\item \textbf{Alammary et al.}~\cite{alammary} analysent 31 articles sur la blockchain dans l'éducation. La gestion des certificats est l'application la plus étudiée. Les principaux obstacles sont la sécurité, la vie privée et le coût de mise en œuvre.
+\item \textbf{Turkanović et al.}~\cite{eductx} proposent EduCTX, un réseau d'universités qui échangent des crédits ECTS. Ils écartent la preuve de travail, trop coûteuse en calcul.
+\item \textbf{Baldi et al.}~\cite{baldi} montrent une faille de Blockcerts : avec un faux profil web de leur propre université, ils ont fait accepter un faux master par le vérificateur officiel.
+\item \textbf{De Angelis et al.}~\cite{deangelis} étudient Clique, la preuve d'autorité que nous utilisons. Deux blocs concurrents peuvent apparaître au même moment, donc un bloc récent peut encore être remplacé.
+\end{itemize}
+
+\subsection{Comparaison et enseignements}
+
+\begin{table}[H]
+\centering\small
+\caption{Notre projet face aux solutions existantes}
+\begin{tabular}{@{}L{2.9cm}L{3.7cm}L{3.9cm}L{4cm}@{}}
+\toprule
+ & \textbf{Blockcerts} & \textbf{EBSI} & \textbf{Notre projet} \\
+\midrule
+Réseau & Public & Européen, sur autorisation & Privé, trois nœuds \\
+Contenu inscrit & Racine de Merkle & Registre des émetteurs & Empreinte ou racine de Merkle \\
+Confiance dans l'émetteur & Page web & Accréditation & Rôle accordé par le ministère \\
+Révocation & Liste sur une page web & Non étudiée ici & Dans le registre, avec un motif \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nous en avons retenu quatre idées :
+\begin{itemize}
+\item inscrire une seule racine de Merkle par promotion, comme Blockcerts ;
+\item enregistrer les révocations dans la blockchain, pour ne dépendre d'aucune page web ;
+\item confier au ministère l'autorisation des universités, comme dans EBSI ;
+\item ne jamais faire confiance à une adresse fournie par le candidat, pour éviter la faille décrite par Baldi et al.
+\end{itemize}
+
+% ----------------------------------------------------------- Architecture
+\chapitre{Architecture de la solution}
+
+\subsection{Trois acteurs, trois nœuds}
+
+Le réseau réunit trois organisations. Chacune possède son propre nœud, avec une copie complète du registre (figure~\ref{fig:archi}). Le recruteur interroge le sien : il ne dépend donc pas du serveur de l'université.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  node distance=6mm,
+  actor/.style={draw=navy,fill=white,rounded corners=2pt,minimum width=3.9cm,minimum height=1.15cm,align=center},
+  peer/.style={draw=navy,fill=pale,rounded corners=2pt,minimum width=3.9cm,minimum height=1.35cm,align=center,line width=0.9pt},
+  link/.style={{Latex[length=2mm]}-{Latex[length=2mm]},navy,line width=0.9pt},
+  use/.style={-{Latex[length=2mm]},soft,line width=0.8pt}]
+\node[peer] (u) at (0,0) {\textbf{Nœud Université}\\copie du registre};
+\node[peer] (m) at (5.4,0) {\textbf{Nœud Ministère}\\copie du registre};
+\node[peer] (v) at (10.8,0) {\textbf{Nœud Vérificateur}\\copie du registre};
+\node[actor] (ua) at (0,2.9) {Application\\de délivrance};
+\node[actor] (ma) at (5.4,2.9) {Compte\\administrateur};
+\node[actor] (va) at (10.8,2.9) {Page de vérification\\du recruteur};
+\draw[link] (u) -- (m);
+\draw[link] (m) -- (v);
+\draw[link] (u.south) to[bend right=16] node[below,text=soft] {blocs et transactions} (v.south);
+\draw[use] (ua) -- node[right,align=left,text=soft] {émet et\\révoque} (u);
+\draw[use] (ma) -- node[right,align=left,text=soft] {autorise\\l'université} (m);
+\draw[use] (va) -- node[right,align=left,text=soft] {lit\\seulement} (v);
+\end{tikzpicture}
+\caption{Architecture du réseau}
+\label{fig:archi}
+\end{figure}
+
+Les trois nœuds participent à la création des blocs, mais leurs droits sur le registre sont différents :
+
+\begin{table}[H]
+\centering\small
+\caption{Rôle de chaque acteur}
+\begin{tabular}{@{}L{2.6cm}L{3.1cm}L{8.8cm}@{}}
+\toprule
+\textbf{Acteur} & \textbf{Rôle dans le contrat} & \textbf{Ce qu'il peut faire} \\
+\midrule
+Ministère & \texttt{ADMIN} & Installer le contrat, autoriser une université ou lui retirer ce droit. Il ne peut pas émettre de diplôme. \\
+Université & \texttt{ISSUER} & Émettre et révoquer des diplômes. \\
+Recruteur & Aucun & Vérifier un diplôme, gratuitement et sans compte. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le ministère et l'université se contrôlent ainsi mutuellement : celui qui autorise n'émet pas, et celui qui émet ne s'autorise pas lui-même.
+
+\needspace{16\baselineskip}
+\subsection{Ce qui est inscrit sur la blockchain}
+
+La blockchain est lisible par tous ses participants, et rien ne peut y être effacé. Nous n'y inscrivons donc que le strict nécessaire.
+
+\begin{table}[H]
+\centering\small
+\caption{Répartition des informations}
+\begin{tabular}{@{}L{7.2cm}L{7.6cm}@{}}
+\toprule
+\textbf{Sur la blockchain} & \textbf{En dehors de la blockchain} \\
+\midrule
+Empreinte du diplôme, ou racine de la promotion & Fichier PDF : chez l'université et le diplômé \\
+Compte émetteur et date d'émission & Nom, spécialité et résultats de l'étudiant \\
+Révocation : compte, date et motif & Fichier de preuve : remis au diplômé \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Aucune donnée personnelle n'est donc publiée. Le motif de révocation se choisit dans une liste fixe, pour que personne n'y écrive un nom par erreur.
+
+\subsection{Le parcours d'un diplôme}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=navy,fill=white,rounded corners=2pt,minimum height=1.25cm,align=center,text width=3.05cm},
+  reg/.style={draw=navy,fill=pale,rounded corners=2pt,minimum width=14.2cm,minimum height=0.95cm,align=center,line width=0.9pt},
+  go/.style={-{Latex[length=2mm]},navy,line width=0.9pt},
+  lab/.style={font=\small\bfseries,text=navy,anchor=west}]
+\node[lab] at (-1.55,4.55) {1. L'université émet};
+\node[box] (a) at (0,3.5) {Diplômes\\en PDF};
+\node[box] (b) at (3.75,3.5) {Calcul des\\empreintes};
+\node[box] (c) at (7.5,3.5) {Racine de Merkle\\de la promotion};
+\node[box] (d) at (11.2,3.5) {Un fichier de preuve\\par diplômé};
+\draw[go] (a) -- (b); \draw[go] (b) -- (c); \draw[go] (c) -- (d);
+\node[reg] (r) at (5.6,1.55) {\textbf{Registre sur la blockchain}};
+\draw[go] (c.south) -- node[right,text=soft] {inscription} (c.south |- r.north);
+\node[box] (e) at (0,-0.55) {PDF et preuve\\du candidat};
+\node[box] (f) at (3.75,-0.55) {Calcul de\\l'empreinte};
+\node[box] (g) at (7.5,-0.55) {Recherche dans\\le registre};
+\node[box,draw=blue,line width=1pt] (h) at (11.2,-0.55) {Valide, révoqué\\ou inconnu};
+\draw[go] (e) -- (f); \draw[go] (f) -- (g); \draw[go] (g) -- (h);
+\draw[{Latex[length=2mm]}-{Latex[length=2mm]},navy,line width=0.9pt] (g.north) -- node[right,text=soft] {lecture} (g.north |- r.south);
+\node[lab] at (-1.55,-1.65) {2. Le recruteur vérifie};
+\end{tikzpicture}
+\caption{De l'émission à la vérification}
+\label{fig:parcours}
+\end{figure}
+
+L'université peut émettre un diplôme seul ou une promotion entière (figure~\ref{fig:parcours}). Dans le second cas, chaque diplômé reçoit un petit fichier de preuve en plus de son PDF. Le recruteur obtient l'une de ces trois réponses :
+\begin{itemize}
+\item \textbf{Valide} : le diplôme est dans le registre et n'a pas été révoqué ;
+\item \textbf{Révoqué} : il a bien été émis, puis annulé ;
+\item \textbf{Inconnu ou invalide} : il a été modifié, n'a jamais été émis, ou sa preuve est incorrecte.
+\end{itemize}
+
+Si le nœud ne répond pas, la page indique que la vérification est impossible. Elle ne dit jamais, dans ce cas, que le diplôme est faux.
+
+% ------------------------------------------------------ Technical choices
+\chapitre{Choix techniques}
+
+\subsection{Les outils}
+
+\begin{table}[H]
+\centering\small
+\caption{Outils retenus}
+\label{tab:outils}
+\begin{tabular}{@{}L{3.3cm}L{3.4cm}L{7.9cm}@{}}
+\toprule
+\textbf{Besoin} & \textbf{Choix} & \textbf{Raison} \\
+\midrule
+Nœuds Ethereum & Geth 1.11.6 & Cette série accepte encore à la fois la PoW et la PoA. Les versions suivantes ont abandonné la première, puis la seconde. \\
+Contrat & Solidity 0.8.28 & Langage de référence pour les contrats Ethereum. \\
+Droits et preuves & OpenZeppelin 5.6.1 & Bibliothèque reconnue et relue par des experts : nous évitons d'écrire nous-mêmes les parties sensibles. \\
+Tests du contrat & Hardhat 3.25.0 & Permet de tester sur un réseau simulé, avant l'installation sur nos réseaux. \\
+Applications & JavaScript, ethers.js 6.18.0 & Un seul langage pour les pages web, les scripts et les tests. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Pourquoi JavaScript plutôt que Python ?} L'empreinte est calculée directement dans le navigateur, ce qui évite d'envoyer le PDF à un serveur. JavaScript est le langage du navigateur, et le même code sert ensuite aux tests. Avec Python, il aurait fallu écrire deux fois les calculs les plus délicats.
+
+\subsection{Les deux réseaux}
+
+Pour comparer les deux consensus, nous avons construit deux réseaux identiques, à l'exception de la création des blocs.
+
+\begin{table}[H]
+\centering\small
+\caption{Configuration des deux réseaux}
+\begin{tabular}{@{}L{4.4cm}L{5cm}L{5cm}@{}}
+\toprule
+ & \textbf{Réseau PoW (Ethash)} & \textbf{Réseau PoA (Clique~\cite{clique})} \\
+\midrule
+Qui crée les blocs ? & Les trois nœuds, en concurrence & Les trois nœuds, à tour de rôle \\
+Rythme visé & Environ 5 secondes & Exactement 5 secondes \\
+Réglage & Difficulté de départ : 1\,048\,576 & Période : 5 s, 3 signataires \\
+Identifiant du réseau & 42 & 43 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La difficulté de la PoW a été choisie pour obtenir un rythme proche de celui de la PoA. La comparaison porte ainsi sur le mécanisme lui-même, et non sur un réglage plus ou moins rapide.
+
+Les trois nœuds partent du même bloc de départ, appelé \emph{genesis}. Leur découverte automatique est désactivée : chacun connaît à l'avance l'adresse des deux autres.
+
+\subsection{Les décisions importantes}
+
+\begin{itemize}
+\item \textbf{Des comptes séparés.} En PoA, le compte qui signe les blocs doit rester déverrouillé en permanence. Nous utilisons donc d'autres comptes, toujours verrouillés, pour émettre les diplômes et administrer le contrat.
+\item \textbf{Le ministère administrateur.} Si la clé de l'université est volée, le ministère peut retirer son autorisation immédiatement.
+\item \textbf{Une preuve jamais crue sur parole.} L'empreinte est toujours recalculée à partir du PDF. L'adresse du registre officiel est connue de la page de vérification, et n'est jamais lue dans le fichier du candidat. Sinon, un fraudeur pourrait créer son propre registre et y inscrire son faux diplôme.
+\item \textbf{Une vérification gratuite.} Vérifier est une simple lecture, sans compte ni transaction.
+\end{itemize}
+
+% ----------------------------------------------------------- Bibliography
+\newpage
+\begin{thebibliography}{99}\small\NoAutoSpacing
+\setlength{\itemsep}{2pt}
+\bibitem{alammary} A.~Alammary, S.~Alhazmi, M.~Almasri et S.~Gillani, «~Blockchain-Based Applications in Education: A Systematic Review~», \emph{Applied Sciences}, vol.~9, n\textsuperscript{o}~12, art.~2400, 2019. \href{https://doi.org/10.3390/app9122400}{doi:10.3390/app9122400}
+\bibitem{baldi} M.~Baldi, F.~Chiaraluce, M.~Kodra et L.~Spalazzi, «~Security analysis of a blockchain-based protocol for the certification of academic credentials~», prépublication, 2019. \href{https://arxiv.org/abs/1910.04622}{arXiv:1910.04622}
+\bibitem{bcfaq} Blockcerts, «~FAQ~». \url{https://blockcerts.org/guide/faq.html}
+\bibitem{bcverif} Blockcerts, «~Verification Process~», documentation de \emph{cert-verifier-js}, version~6.35.2. \href{https://cdn.jsdelivr.net/npm/@blockcerts/cert-verifier-js@6.35.2/docs/verification-process.md}{cdn.jsdelivr.net (lien)}
+\bibitem{deangelis} S.~De Angelis, L.~Aniello, R.~Baldoni, F.~Lombardi, A.~Margheri et V.~Sassone, «~PBFT vs Proof-of-Authority: Applying the CAP Theorem to Permissioned Blockchain~», \emph{ITASEC 2018}, CEUR Workshop Proceedings, vol.~2058. \url{https://ceur-ws.org/Vol-2058/paper-06.pdf}
+\bibitem{ebsiabout} EBSI, «~About EBSI~». \url{https://ec.europa.eu/digital-building-blocks/sites/display/EBSI/About+us}
+\bibitem{ebsitrust} Commission européenne, «~EBSI Verifiable Credentials, Chapter 5: Issuer Trust Model~». \href{https://ec.europa.eu/digital-building-blocks/sites/download/attachments/600343491/Chapter\%205\%20-\%20Issuer\%20Trust\%20Model\%20\%20.pdf?api=v2}{ec.europa.eu, document PDF (lien)}
+\bibitem{besu} LF Decentralized Trust, «~How Besu Helps Governments Meet Citizen Needs While Rebuilding Credibility~». \href{https://www.lfdecentralizedtrust.org/case-studies/establishing-a-new-foundation-for-trust-how-besu-helps-governments-meet-citizen-needs-while-rebuilding-credibility}{lfdecentralizedtrust.org, études de cas (lien)}
+\bibitem{clique} P.~Szilágyi, «~EIP-225: Clique proof-of-authority consensus protocol~», \emph{Ethereum Improvement Proposals}. \url{https://eips.ethereum.org/EIPS/eip-225}
+\bibitem{eductx} M.~Turkanović, M.~Hölbl, K.~Košič, M.~Heričko et A.~Kamišalić, «~EduCTX: A Blockchain-Based Higher Education Credit Platform~», \emph{IEEE Access}, vol.~6, p.~5112--5127, 2018. \href{https://doi.org/10.1109/ACCESS.2018.2789929}{doi:10.1109/ACCESS.2018.2789929}
+\end{thebibliography}
+\end{document}

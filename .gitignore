@@ -19,6 +19,14 @@ artifacts/
 cache/
 coverage/
 
+# LaTeX
+*.aux
+*.fdb_latexmk
+*.fls
+*.out
+*.toc
+*.xdv
+
 # Python
 __pycache__/
 
