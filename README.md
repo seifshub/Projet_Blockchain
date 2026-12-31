@@ -302,6 +302,9 @@ Graphs, tables and comments are in each folder. The `plot.py` scripts need matpl
 | [Gas](experiments/gas/README.md) | A class costs about 98,800 gas whatever its size; 100 individual diplomas cost 51 times more |
 | [Resilience](experiments/resilience/README.md) | No diploma is lost, but an isolated node gives outdated answers and recent blocks can be replaced |
 
+The [threat analysis](docs/threat-analysis.md) applies the STRIDE method to the system and lists
+its main weaknesses.
+
 ### Network partition
 
 Validation scenarios 7 and 8 of the brief can be played by hand, on a running network:
@@ -323,6 +326,7 @@ bash network/partition.sh poa join         #    reconnect, the nodes agree again
 - [Week 1 synchronisation evidence](docs/evidence/week-1/)
 - [Week 2 deployment, scenario and test evidence](docs/evidence/week-2/)
 - [Week 3 application evidence](docs/evidence/week-3/)
+- [Threat analysis](docs/threat-analysis.md) and its [security checks](docs/evidence/week-4/security-checks.txt)
 
 ## Files outside the repository
 

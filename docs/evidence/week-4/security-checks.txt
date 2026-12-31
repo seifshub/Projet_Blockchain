@@ -1,0 +1,57 @@
+Security checks on temporary copies of the networks (Geth 1.11.6, nodes on one machine).
+Sections 1 to 7: PoA network. Section 8: both networks.
+RPC requests are sent with curl. The foreign node of sections 6 and 8 is a fourth Geth node,
+created from the genesis file, which calls admin.addPeer with the address of the university node.
+Section 4: 0xe2517d3f is the contract error AccessControlUnauthorizedAccount.
+Section 7: the 4 issuances are the 2 of the thief, the one of section 5, and an earlier test.
+
+== 1. Methods over HTTP (university)
+admin_peers: "error":{"code":-32601,"message":"the method admin_peers does not exist/is not available"}
+personal_listAccounts: "error":{"code":-32601,"message":"the method personal_listAccounts does not exist/is not available"}
+miner_stop: "error":{"code":-32601,"message":"the method miner_stop does not exist/is not available"}
+debug_setHead: "error":{"code":-32601,"message":"the method debug_setHead does not exist/is not available"}
+clique_propose: "error":{"code":-32601,"message":"the method clique_propose does not exist/is not available"}
+txpool_content: "error":{"code":-32601,"message":"the method txpool_content does not exist/is not available"}
+eth_accounts: "result":["0x7c875b57c8cf3505a6e645d425eff7fbf970f385","0x657ec02f00ab22e3fbc2cedaa149de3433b57c0b"]
+== 2. Listening addresses
+*:30303
+*:30304
+*:30305
+127.0.0.1:8042
+127.0.0.1:8043
+127.0.0.1:8044
+127.0.0.1:8551
+127.0.0.1:8552
+127.0.0.1:8553
+HTTP from another network address: refused
+== 3. Browser attacks on the verifier node
+other site, Access-Control header: none
+recruiter page, Access-Control header: Access-Control-Allow-Origin: http://127.0.0.1:3002
+text/plain request: invalid content type, only application/json is supported [415]
+forged host name: invalid host specified [403]
+== 4. Accounts reachable over HTTP
+signer balance: "result":"0x41fb65c4e800"
+signer sends a transaction, no password: "result":"0xeb24ef55892dcf61d06ddb41847028d08b6c0cc0a1edb389f631b7688b85009f"
+issuer sends a transaction, no password: "error":{"code":-32000,"message":"authentication needed: password or unlock"}
+signer calls issue(): "error":{"code":3,"message":"execution reverted","data":"0xe2517d3f0000000000000000000000007c875b57c8cf3505a6e645d425eff7fbf970f385114e74f6ea3bd819998f78687bfcb
+== 5. Issuing application, without a browser
+no Origin: {"error":"Unknown origin"}
+other site: {"error":"Unknown origin"}
+local program that copies the Origin: {"transactionHash":"0xa7f33c1ab5bbe1406c78db919d30b141819614e9ae2aa21751043a6a97127fa7","blockNumber":21,"gasUsed":50668}
+== 6. A foreign node, with the genesis file and the address of the university node
+foreign node: peers 1, block 23; university: peers 3, block 23
+it reads the contract: 7890 characters of code
+== 7. Stolen ISSUER key
+thief issues one diploma and one class of 3: accepted
+ministry removes the stolen account and approves a new one: accepted
+thief issues again: refused, AccessControlUnauthorizedAccount
+fraudulent diploma, on the verifier: Valid
+fraudulent class diploma, on the verifier: Valid
+issuances of the stolen account found in the events by any reader: 4
+new account revokes the fraudulent diploma: accepted
+new account revokes the fraudulent class with only its number and root: refused, NotInBatch
+contract function that revokes a whole class: none
+== 8. Can a foreign node produce blocks?
+poa: foreign node has 1 peer; in the ministry's chain, 0 of the last 4 blocks come from it
+      5 Block sealing failed                     err="unauthorized signer"
+pow: foreign node has 1 peer; in the ministry's chain, 3 of the last 6 blocks come from it
