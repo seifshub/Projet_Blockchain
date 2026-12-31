@@ -259,8 +259,8 @@ diploma can only be issued once, so use a new folder each time.
   address and chain ID come from [deployments/](deployments/). Otherwise a forger could
   deploy their own contract and supply a proof that matches it.
 - If the node does not answer, the page says that the verification is impossible, never that
-  the diploma is invalid. It also warns when the node has received no block for 2 minutes,
-  since a recent revocation could be missing.
+  the diploma is invalid. It also warns when the node is not connected to any other node, or
+  has received no block for 2 minutes, since a recent revocation could be missing.
 
 ### Proof file
 

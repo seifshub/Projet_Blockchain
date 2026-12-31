@@ -102,9 +102,9 @@ university issues a diploma during the partition.
 - **A recent block is not final.** The issuer should wait for a few blocks before considering
   a diploma as issued. In our longest incident 7 blocks were discarded, so even that is not an
   absolute guarantee during a partition.
-- **The recruiter should check that their node is connected.** The verification page warns when
-  the last block is over 2 minutes old. This works in PoA, but not in PoW, where an isolated
-  node keeps producing blocks.
+- **The recruiter must know when their node is isolated.** The age of the last block shows it
+  in PoA, but not in PoW, where an isolated node keeps producing blocks. After these tests, we
+  added a second check to the verification page: it warns when the node has no peers.
 - **PoA favours consistency, PoW favours availability.** For a registry of diplomas, stopping
   for a while is better than two contradictory registries: PoA suits this project better.
 

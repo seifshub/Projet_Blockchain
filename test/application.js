@@ -2,7 +2,7 @@ import { expect } from "chai";
 import { network } from "hardhat";
 import { createIssuer } from "../app/issuer/service.js";
 import { fingerprintOf, makeProofFile, parseProofFile } from "../app/proof.js";
-import { READ_ABI, verifyDiploma } from "../app/verify.js";
+import { outdatedWarning, READ_ABI, verifyDiploma } from "../app/verify.js";
 
 const { ethers } = await network.create();
 
@@ -112,6 +112,12 @@ describe("Application", () => {
       const [proof] = (await issuer.issueBatch(promotion)).proofs;
       expect(await refusal(verifyDiploma({ registry: offline, trusted, fingerprint: single }))).to.equal("offline");
       expect(await refusal(verifyDiploma({ registry: offline, trusted, fingerprint: promotion[0], proof }))).to.equal("offline");
+    });
+
+    it("warns when the node is isolated, even if its last block is recent", () => {
+      expect(outdatedWarning({ peers: 0, blockAge: 5 })).to.include("not connected to any other node");
+      expect(outdatedWarning({ peers: 2, blockAge: 600 })).to.include("no block for 10 minutes");
+      expect(outdatedWarning({ peers: 1, blockAge: 5 })).to.equal(null);
     });
 
     it("can only read the contract", () => {

@@ -1,12 +1,12 @@
 // Page of the recruiter. It reads the verifier node directly, with read-only calls:
-// eth_call for the contract, plus the chain ID, the contract code and the latest block.
+// eth_call for the contract, plus the chain ID, the contract code, the latest block and
+// the number of connected nodes.
 import { Contract, FetchRequest, JsonRpcProvider } from "./ethers.js";
 import { parseProofFile, ProofFileError } from "./proof.js";
 import { $, facts, locked, readPdf, REASONS, show } from "./ui.js";
-import { READ_ABI, verifyDiploma } from "./verify.js";
+import { outdatedWarning, READ_ABI, verifyDiploma } from "./verify.js";
 
 const TIMEOUT = 5000;
-const OLD_BLOCK = 120; // seconds; our networks produce a block every 5 seconds or so
 
 const formatDate = (seconds) =>
   new Date(seconds * 1000).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" });
@@ -33,8 +33,8 @@ async function connect() {
   if ((await provider.getCode(trusted.contractAddress)) === "0x") {
     throw new Error("The official registry is not on this node's blockchain: it may still be synchronising");
   }
-  const block = await provider.getBlock("latest");
-  return { trusted, block, registry: new Contract(trusted.contractAddress, READ_ABI, provider) };
+  const [block, peers] = await Promise.all([provider.getBlock("latest"), provider.send("net_peerCount", [])]);
+  return { trusted, block, peers: Number(peers), registry: new Contract(trusted.contractAddress, READ_ABI, provider) };
 }
 
 const TITLES = {
@@ -47,7 +47,7 @@ async function verify() {
   const [pdfFile] = $("pdf").files;
   const [proofFile] = $("proof").files;
   const { name, fingerprint } = await readPdf(pdfFile);
-  const { registry, trusted, block } = await connect();
+  const { registry, trusted, block, peers } = await connect();
   drawNetwork(trusted);
 
   let result;
@@ -60,7 +60,7 @@ async function verify() {
     result = { status: "Unknown", reason: error.message };
   }
 
-  const age = Math.round(Date.now() / 1000 - block.timestamp);
+  const warning = outdatedWarning({ peers, blockAge: Date.now() / 1000 - block.timestamp });
   const [kind, title] = TITLES[result.status];
   show($("result"), kind, title, result.reason + ".",
     facts([
@@ -70,7 +70,7 @@ async function verify() {
       ...(result.revocation ? [["Revoked on", formatDate(result.revocation.revokedAt)], ["Revocation reason", REASONS[result.revocation.reason]]] : []),
       ["Checked at block", `${block.number}, ${formatDate(block.timestamp)}`],
     ]),
-    ...(age > OLD_BLOCK ? [`Warning: this node has received no block for ${Math.round(age / 60)} minutes. A recent issuance or revocation may be missing.`] : []));
+    ...(warning ? [warning] : []));
 }
 
 function drawNetwork({ network, chainId, contractAddress }) {

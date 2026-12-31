@@ -3,6 +3,7 @@
 import { sameHex } from "./proof.js";
 
 const STATUS = ["Unknown", "Valid", "Revoked"];
+const OLD_BLOCK = 120; // seconds; our networks produce a block every 5 seconds or so
 
 /** The only functions a recruiter needs. All are views: no transaction is possible. */
 export const READ_ABI = [
@@ -66,4 +67,19 @@ export async function verifyDiploma({ registry, trusted, fingerprint, proof = nu
   return unknown(proof
     ? "The Merkle proof is incorrect"
     : "No diploma with this fingerprint: the PDF was modified, was never issued, or needs its proof file");
+}
+
+/**
+ * A node cut off from the others keeps answering with what it knew before. The age of its
+ * last block is not enough to detect it: in PoW, it keeps mining blocks on its own.
+ * @param peers number of nodes connected to the node that answered
+ * @param blockAge age of its last block, in seconds
+ * @returns {string|null} warning for the recruiter, or null if the node looks up to date
+ */
+export function outdatedWarning({ peers, blockAge }) {
+  let problem;
+  if (peers === 0) problem = "is not connected to any other node";
+  else if (blockAge > OLD_BLOCK) problem = `has received no block for ${Math.round(blockAge / 60)} minutes`;
+  else return null;
+  return `Warning: this node ${problem}. A recent issuance or revocation may be missing.`;
 }
