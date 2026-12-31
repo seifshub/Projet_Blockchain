@@ -112,5 +112,5 @@ university issues a diploma during the partition.
 
 - The three nodes share one machine: there is no real network latency.
 - Three runs show what can happen, not how often.
-- Durations are not corrected for WSL's clock, which runs about 5 % fast. The PoW network was
-  slower than in the consensus measurements, because the processor was partly throttled.
+- Durations are approximate, to about 5 %. The PoW network was slower than in the consensus
+  measurements, because the processor was partly throttled.

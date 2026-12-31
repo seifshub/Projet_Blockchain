@@ -107,8 +107,8 @@ Both networks use the same ports, so stop one before starting the other.
 With the chosen network running:
 
 ```bash
-python3 experiments/consensus/measure.py pow   # about 6 minutes
-python3 experiments/consensus/measure.py poa   # about 3 minutes
+python3 experiments/consensus/measure.py pow   # about 11 minutes
+python3 experiments/consensus/measure.py poa   # about 5 minutes
 python3 experiments/consensus/report.py        # tables from both results
 ```
 

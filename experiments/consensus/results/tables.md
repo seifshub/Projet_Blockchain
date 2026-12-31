@@ -4,35 +4,34 @@
 
 |  | PoW (Ethash) | PoA (Clique) |
 | --- | --- | --- |
-| Block time, s | 4.75 ± 4.84 | 4.99 ± 0.41 |
-| Block time, min – max, s | 0.0 – 17.1 | 4.8 – 5.9 |
-| Interval between block timestamps, s | 4.85 ± 4.63 | 5.00 ± 0.00 |
-| Confirmation delay, s | 6.05 ± 3.95 | 3.36 ± 1.05 |
-| Confirmation delay, min – max, s | 1.4 – 13.4 | 1.6 – 5.5 |
-| CPU university, % of one core | 100.36 ± 0.28 | 0.30 ± 0.18 |
-| CPU ministry, % of one core | 100.27 ± 0.34 | 0.28 ± 0.15 |
-| CPU verifier, % of one core | 100.30 ± 0.34 | 0.28 ± 0.11 |
+| Block time, s | 4.12 ± 4.21 | 5.00 ± 0.01 |
+| Block time, min – max, s | 0.0 – 21.4 | 4.9 – 5.0 |
+| Interval between block timestamps, s | 4.10 ± 4.13 | 5.00 ± 0.00 |
+| Confirmation delay, s | 5.29 ± 4.60 | 3.33 ± 1.39 |
+| Confirmation delay, min – max, s | 0.7 – 20.7 | 1.0 – 5.7 |
+| CPU university, % of one core | 100.63 ± 0.30 | 0.26 ± 0.11 |
+| CPU ministry, % of one core | 100.56 ± 0.35 | 0.23 ± 0.11 |
+| CPU verifier, % of one core | 100.64 ± 0.24 | 0.25 ± 0.11 |
 
 ## Sample sizes and block producers
 
 |  | PoW | PoA |
 | --- | --- | --- |
-| Blocks measured | 60 | 24 |
-| Transactions measured | 20 | 20 |
-| CPU windows of 5 s, per node | 60 | 25 |
-| Blocks produced by university | 20 | 7 |
-| Blocks produced by ministry | 18 | 8 |
-| Blocks produced by verifier | 22 | 9 |
+| Blocks measured | 143 | 48 |
+| Transactions measured | 40 | 40 |
+| CPU windows of 5 s, per node | 117 | 48 |
+| Blocks produced by university | 52 | 16 |
+| Blocks produced by ministry | 52 | 16 |
+| Blocks produced by verifier | 39 | 16 |
 | Branch switches seen by the verifier | 0 | 0 |
 
 ## Conditions
 
 |  | PoW | PoA |
 | --- | --- | --- |
-| Date | 2026-12-26T22:21:58 | 2026-12-26T22:19:05 |
+| Date | 2026-12-31T13:50:22 | 2026-12-31T13:44:47 |
 | Machine | 12th Gen Intel(R) Core(TM) i7-12700H | 12th Gen Intel(R) Core(TM) i7-12700H |
 | Processors / memory available to WSL | 4 / 9.7 GiB | 4 / 9.7 GiB |
 | Geth | v1.11.6-stable-ea9e62ca | v1.11.6-stable-ea9e62ca |
 | Consensus parameter | genesis difficulty 1048576, 1 mining thread per node | period 5 s, 3 signers |
-| Difficulty during the run | 932043 → 952721 | 2 if signed in turn, 1 otherwise |
-| Clock correction factor | 0.9634 | 0.9631 |
+| Difficulty during the run | 851656 → 904295 | 2 if signed in turn, 1 otherwise |

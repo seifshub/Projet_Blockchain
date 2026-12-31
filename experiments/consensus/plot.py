@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws results/delays.png and results/cpu.png from the two runs of each network.
+"""Draws results/delays.png and results/cpu.png from results/pow.json and results/poa.json.
 
 Usage: python experiments/consensus/plot.py      (needs matplotlib)
 """
@@ -12,8 +12,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from style import BLUE, INK, ORANGE, SOFT, new_figure, save  # noqa: E402
 
-RUNS = [("PoW, run 1", "pow", BLUE), ("PoW, run 2", "pow-run2", BLUE),
-        ("PoA, run 1", "poa", ORANGE), ("PoA, run 2", "poa-run2", ORANGE)]
+RUNS = [("PoW", "pow", BLUE), ("PoA", "poa", ORANGE)]
 data = {file: json.loads((HERE / "results" / f"{file}.json").read_text(encoding="utf-8")) for _, file, _ in RUNS}
 
 
@@ -33,6 +32,7 @@ def strip(ax, title, raw, summary):
     ax.set_yticks(range(len(RUNS)), [name for name, _, _ in RUNS])
     ax.set_ylim(len(RUNS) - 0.55, -0.7)
     ax.set_xlim(left=0)
+    ax.set_xticks(range(0, 21, 5))
     ax.set_xlabel("seconds", color=SOFT)
     ax.grid(axis="y", visible=False)
     ax.grid(axis="x", visible=True)
@@ -40,8 +40,8 @@ def strip(ax, title, raw, summary):
 
 def delays():
     fig, (left, right) = new_figure("Similar average block time, but PoA is far more regular",
-                                    "One dot per measurement; the black line is the mean of the run",
-                                    columns=2, size=(10.5, 5), sharey=True)
+                                    "One dot per measurement; the black line is the mean",
+                                    columns=2, size=(10.5, 3.8), sharey=True)
     strip(left, "Time between two blocks", "block_intervals_s", "block_time_s")
     strip(right, "Confirmation delay of a transaction", "confirmation_delays_s", "confirmation_delay_s")
     save(fig, HERE / "results/delays.png")
