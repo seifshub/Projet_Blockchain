@@ -32,10 +32,14 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 DATA_ROOT = pathlib.Path(os.environ.get("DIPLOMA_DATA", pathlib.Path.home() / "diploma-network"))
 NODES = ("university", "ministry", "verifier")
 # PoW block times are random, so PoW needs more blocks for a stable average.
-DEFAULT_BLOCKS = {"pow": 60, "poa": 24}
+DEFAULT_BLOCKS = {"pow": 120, "poa": 48}
 TARGET_BLOCK_TIME = 5
 CPU_WINDOW = 5
-POWERSHELL = "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
+
+
+def stopwatch():
+    """Seconds from the raw hardware counter, which nothing adjusts during a run."""
+    return time.clock_gettime(time.CLOCK_MONOTONIC_RAW)
 
 
 class Ipc:
@@ -50,9 +54,9 @@ class Ipc:
 
     def _read(self, timeout):
         """Returns the next message, or None after `timeout` seconds."""
-        deadline = time.monotonic() + timeout
+        deadline = stopwatch() + timeout
         while b"\n" not in self.buffer:
-            left = deadline - time.monotonic()
+            left = deadline - stopwatch()
             if left <= 0 or not select.select([self.sock], [], [], left)[0]:
                 return None
             chunk = self.sock.recv(65536)
@@ -79,16 +83,6 @@ class Ipc:
 
     def next_event(self, timeout):
         return self.events.pop(0) if self.events else self._read(timeout)
-
-
-def windows_clock():
-    """Returns (Windows time, local monotonic time), or None outside WSL."""
-    if not os.path.exists(POWERSHELL):
-        return None
-    command = "[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()"
-    result = subprocess.run([POWERSHELL, "-NoProfile", "-Command", command],
-                            capture_output=True, text=True, stdin=subprocess.DEVNULL, check=True)
-    return int(result.stdout) / 1000, time.monotonic()
 
 
 def node_file(network, node, name):
@@ -168,7 +162,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("network", choices=("pow", "poa"))
     parser.add_argument("--blocks", type=int, help="block intervals to measure")
-    parser.add_argument("--txs", type=int, default=20)
+    parser.add_argument("--txs", type=int, default=40)
     parser.add_argument("--out", type=pathlib.Path)
     args = parser.parse_args()
     network = args.network
@@ -189,8 +183,6 @@ def main():
     heads.call("eth_subscribe", "newHeads")
     for _ in range(2):  # let the nodes settle after signing
         heads.next_event(300)
-    windows_clock()  # the first call is slow, discard it
-    clock_start = windows_clock()
     heads.events.clear()
     while heads.next_event(0.01):
         pass
@@ -198,12 +190,12 @@ def main():
     # Transactions are spread over the whole run at random moments, so that they
     # do not follow the rhythm of the blocks.
     spacing = blocks * TARGET_BLOCK_TIME / args.txs
-    start = time.monotonic()
+    start = stopwatch()
     send_at = [start + spacing * (i + random.random()) for i in range(args.txs)]
     arrivals, sent, confirmed, producers, cpu = [], {}, {}, [], {n: [] for n in NODES}
     late_heads = 0  # heads at a height already seen: the verifier switched branch
     usage = {n: cpu_seconds(pids[n]) for n in NODES}
-    window_start = time.monotonic()
+    window_start = stopwatch()
     last_head = window_start
     print(f"{network}: measuring {blocks} blocks, about {blocks * TARGET_BLOCK_TIME // 60 + 1} min")
 
@@ -211,8 +203,8 @@ def main():
         next_action = window_start + CPU_WINDOW
         if len(sent) < args.txs:
             next_action = min(next_action, send_at[len(sent)])
-        event = heads.next_event(max(0, next_action - time.monotonic()))
-        now = time.monotonic()
+        event = heads.next_event(max(0, next_action - stopwatch()))
+        now = stopwatch()
 
         if event:
             last_head = now
@@ -228,7 +220,7 @@ def main():
         if now - last_head > 180:
             sys.exit("No block for 3 minutes, measurement abandoned")
         if len(sent) < args.txs and now >= send_at[len(sent)]:
-            before = time.monotonic()
+            before = stopwatch()
             sent[university.call("eth_sendRawTransaction", signed[len(sent)])] = before
         if now >= window_start + CPU_WINDOW:
             for n in NODES:
@@ -236,17 +228,6 @@ def main():
                 cpu[n].append(100 * (used - usage[n]) / (now - window_start))
                 usage[n] = used
             window_start = now
-
-    # WSL's timer can run a few percent off. Durations are corrected with the ratio
-    # to Windows time over the whole run. CPU windows are timed with the same timer
-    # and need the correction too (the kernel counts processor time accurately: a
-    # busy loop reads 96 % without the correction and 99.8 % with it).
-    factor = 1.0
-    if clock_start:
-        clock_end = windows_clock()
-        factor = (clock_end[0] - clock_start[0]) / (clock_end[1] - clock_start[1])
-
-    cpu = {n: [value / factor for value in values] for n, values in cpu.items()}
 
     for tx in sent:
         receipt = verifier.call("eth_getTransactionReceipt", tx)
@@ -265,14 +246,13 @@ def main():
     # An interval that covers several blocks (received together) is split evenly.
     intervals = []
     for (n0, t0), (n1, t1) in zip(arrivals, arrivals[1:]):
-        intervals += [(t1 - t0) * factor / (n1 - n0)] * (n1 - n0)
+        intervals += [(t1 - t0) / (n1 - n0)] * (n1 - n0)
     header_intervals = [b - a for a, b in zip(timestamps, timestamps[1:])]
-    delays = [(confirmed[tx] - at) * factor for tx, at in sent.items()]
+    delays = [confirmed[tx] - at for tx, at in sent.items()]
 
     result = {
         "network": network,
         "conditions": info | {
-            "clock_correction_factor": factor,
             "first_block": first, "last_block": last,
             "difficulty_first": difficulties[0], "difficulty_last": difficulties[-1],
         },
@@ -289,7 +269,7 @@ def main():
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2) + "\n")
-    print(json.dumps({"clock_correction_factor": factor} | result["summary"], indent=2))
+    print(json.dumps(result["summary"], indent=2))
     print(f"Saved in {out}")
 
 

@@ -57,7 +57,6 @@ def main():
          f"period {ac['clique_period_s']} s, {ac['signers']} signers"],
         ["Difficulty during the run", f"{pc['difficulty_first']} → {pc['difficulty_last']}",
          "2 if signed in turn, 1 otherwise"],
-        ["Clock correction factor", *(f"{c['clock_correction_factor']:.4f}" for c in (pc, ac))],
     ]
 
     parts = [
