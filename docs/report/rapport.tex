@@ -7,7 +7,7 @@
 \usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
 \usepackage{setspace}
 \setstretch{1.15}
-\usepackage{xcolor,graphicx,booktabs,array,caption,enumitem,titlesec,fancyhdr,float,needspace}
+\usepackage{xcolor,graphicx,booktabs,array,caption,enumitem,titlesec,fancyhdr,float,needspace,longtable}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage[hidelinks]{hyperref}
@@ -67,7 +67,19 @@
 \end{titlepage}
 
 \setcounter{page}{2}
-\tableofcontents
+\section*{Résumé}
+
+Un diplôme au format PDF se modifie facilement, et le vérifier oblige souvent à contacter l'université. Ce rapport étudie une autre solution : inscrire l'empreinte de chaque diplôme sur une blockchain privée, partagée entre une université, un ministère et des recruteurs. Les diplômes et les données personnelles restent en dehors de la blockchain.
+
+Nous avons construit un prototype complet : un réseau Ethereum de trois nœuds, un contrat intelligent, une application de délivrance et une page de vérification. Il a été testé avec deux mécanismes de consensus, la preuve de travail et la preuve d'autorité.
+
+Le prototype distingue correctement les diplômes valides, modifiés, révoqués et inconnus. Émettre une promotion entière coûte le même prix quel que soit le nombre de diplômés. La preuve d'autorité s'avère plus régulière, plus économe et plus sûre pour ce type de réseau. La solution est donc faisable, mais plusieurs points de sécurité doivent être renforcés avant une utilisation réelle.
+
+\medskip
+\textbf{Mots-clés :} blockchain privée, diplôme, Ethereum, contrat intelligent, arbre de Merkle, preuve d'autorité.
+
+\clearpage
+{\setstretch{1.0}\setlength{\parskip}{0pt}\tableofcontents}
 
 % ---------------------------------------------------------------- Context
 \chapitre{Contexte et problématique}
@@ -94,8 +106,8 @@ Ce registre est une blockchain privée : une fois inscrite, une information ne p
 Ce rapport évalue la faisabilité de cette solution à partir d'un prototype complet. Il cherche à répondre à quatre questions :
 \begin{enumerate}
 \item La solution permet-elle vraiment de détecter un faux diplôme, un diplôme modifié et un diplôme révoqué ?
-\item Combien coûte l'émission des diplômes, un par un ou par promotion entière ?
 \item Quel mécanisme de consensus choisir : la preuve de travail (PoW) ou la preuve d'autorité (PoA) ?
+\item Combien coûte l'émission des diplômes, un par un ou par promotion entière ?
 \item Que se passe-t-il en cas de panne, de coupure du réseau ou d'attaque ?
 \end{enumerate}
 
@@ -480,7 +492,252 @@ Nous avons ensuite joué les huit scénarios du sujet avec de vrais nœuds. Les 
 \caption{Réponses affichées pour les scénarios 3 (diplôme révoqué) et 6 (preuve modifiée)}
 \end{figure}
 
-\textbf{Réponse à la première question.} La solution distingue correctement un diplôme valide, modifié, révoqué ou jamais émis, sur les deux réseaux. Une limite demeure : elle prouve que l'université a émis le diplôme, pas que l'étudiant l'a mérité.
+\textbf{Réponse à la première question.} La solution distingue correctement un diplôme valide, modifié, révoqué ou jamais émis, sur les deux réseaux.
+
+% ------------------------------------------------------------- Results
+\chapitre{Résultats expérimentaux}
+
+\subsection{Preuve de travail ou preuve d'autorité}
+\label{sec:consensus}
+
+Nous avons mesuré les deux réseaux l'un après l'autre, sur la même machine, avec 40 transactions par réseau envoyées à des moments choisis au hasard.
+
+\textbf{Conditions de mesure :} processeur Intel Core i7-12700H, dont 4 processeurs logiques et 9,7~Go de mémoire pour les trois nœuds ; Geth 1.11.6 ; difficulté de départ de 1\,048\,576 en PoW ; période de 5~s en PoA.
+
+\begin{table}[H]
+\centering\small
+\caption{Comparaison des deux consensus (moyenne ± écart-type)}
+\begin{tabular}{@{}L{7cm}L{3.6cm}L{3.6cm}@{}}
+\toprule
+ & \textbf{PoW} & \textbf{PoA} \\
+\midrule
+Temps entre deux blocs & 4,12 ± 4,21 s & 5,00 ± 0,01 s \\
+Délai de confirmation d'une transaction & 5,29 ± 4,60 s & 3,33 ± 1,39 s \\
+Charge de chaque nœud, en \% d'un cœur & 100,6 \% & 0,2 \% \\
+Nombre de blocs mesurés & 143 & 48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{delais.png}
+\caption{Chaque point est une mesure. Les blocs de la PoA sont presque parfaitement réguliers}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Régularité.} La moyenne est proche dans les deux cas, car nous avons réglé la PoW dans ce but. En revanche, un bloc PoW peut arriver presque immédiatement ou après 21~secondes. En PoA, il arrive toutes les 5~secondes.
+\item \textbf{Confirmation.} Une opération est inscrite plus vite en PoA, et le délai est plus prévisible : jamais plus de 6~secondes, contre plus de 20~secondes dans le pire cas en PoW.
+\item \textbf{Calcul.} Un nœud PoW occupe un cœur du processeur en permanence, même sans aucune opération. La PoA demande environ 400~fois moins de calcul.
+\end{itemize}
+
+\textbf{Réponse à la deuxième question.} La PoA est plus régulière, plus rapide et beaucoup plus économe. Les tests de résilience et l'analyse des menaces confirment ce choix.
+
+\subsection{Le coût de l'émission}
+
+Le \emph{gas} mesure le travail demandé à la blockchain par une opération. Nous l'avons relevé dans les reçus des transactions, en émettant des diplômes un par un, puis par promotion.
+
+\begin{table}[H]
+\centering\small
+\caption{Gas consommé selon le mode d'émission (réseau PoW)}
+\begin{tabular}{@{}L{3.6cm}L{3.5cm}L{3.5cm}L{3.3cm}@{}}
+\toprule
+\textbf{Nombre de diplômes} & \textbf{Un par un} & \textbf{Par promotion} & \textbf{Rapport} \\
+\midrule
+10 & 506\,668 & 98\,783 & 5 fois moins \\
+50 & 2\,533\,340 & 98\,783 & 26 fois moins \\
+100 & 5\,066\,620 & 98\,783 & 51 fois moins \\
+1\,000 & non mesuré & 98\,795 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{gas.png}
+\caption{Gas consommé en fonction du nombre de diplômes}
+\end{figure}
+
+Un par un, le coût augmente avec le nombre de diplômes, à raison d'environ 50\,700 gas chacun. Par promotion, il reste constant, car seule la racine est inscrite. Ce mode est rentable \textbf{dès deux diplômes}. Les valeurs sont les mêmes en PoA, à quelques dizaines de gas près.
+
+Il y a une contrepartie : chaque diplômé doit conserver son fichier de preuve. La révocation d'un diplôme coûte aussi un peu plus cher dans une grande promotion, mais l'écart est faible : 8~\% de plus pour une promotion de 1\,000 diplômes que pour une promotion de 10.
+
+\textbf{Réponse à la troisième question.} L'émission par promotion est à privilégier. L'émission individuelle reste utile pour un cas isolé, par exemple un diplôme délivré en retard.
+
+\needspace{26\baselineskip}
+\subsection{La résistance aux pannes}
+
+\textbf{Protocole.} Nous avons provoqué quatre types d'incidents sur des copies temporaires des deux réseaux. Les trois premiers ont été répétés trois fois par réseau. Les nœuds sont arrêtés et relancés avec \texttt{stop.sh} et \texttt{start.sh}. Le script \texttt{partition.sh} isole un nœud sans l'arrêter, puis le reconnecte.
+
+\begin{table}[H]
+\centering\small
+\caption{Comportement observé pendant les incidents}
+\begin{tabular}{@{}L{4.1cm}L{5.2cm}L{5.2cm}@{}}
+\toprule
+\textbf{Incident} & \textbf{PoW} & \textbf{PoA} \\
+\midrule
+Un nœud s'arrête, puis redémarre & Registre retrouvé en 10 s environ & Registre retrouvé en 10 s environ \\
+Le nœud Vérificateur est isolé pendant une révocation & Il répond encore \og valide \fg{} jusqu'à la reconnexion & Il répond encore \og valide \fg{} jusqu'à la reconnexion \\
+L'université est isolée et émet un diplôme & Diplôme le plus souvent visible de son côté seulement, puis réinscrit après la reconnexion & Diplôme le plus souvent en attente, puis inscrit après la reconnexion \\
+Un nœud manque & Blocs plus lents & Rythme inchangé \\
+Deux nœuds manquent & Blocs encore plus lents & Plus aucun bloc \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Exemple d'une coupure.} Le tableau~\ref{tab:coupure} montre ce que répondait chaque nœud lors d'un essai en PoW. L'université, isolée, venait d'émettre un diplôme.
+
+\begin{table}[H]
+\centering\small
+\caption{État des nœuds pendant et après une coupure (PoW, deuxième essai)}
+\label{tab:coupure}
+\begin{tabular}{@{}L{3.4cm}L{2.6cm}L{1.3cm}L{3.1cm}L{1.8cm}L{1.7cm}@{}}
+\toprule
+\textbf{Moment} & \textbf{Nœud} & \textbf{Bloc} & \textbf{Empreinte du bloc} & \textbf{En attente} & \textbf{Diplôme} \\
+\midrule
+Pendant la coupure & Université & 70 & \texttt{0x4951066f55…} & 0 & Valide \\
+ & Ministère & 71 & \texttt{0xb8146b8613…} & 0 & Inconnu \\
+ & Vérificateur & 71 & \texttt{0xb8146b8613…} & 0 & Inconnu \\
+Après reconnexion & Les trois & 72 & \texttt{0xade0edb338…} & 1 & Inconnu \\
+26 s plus tard & Vérificateur & 73 & -- & -- & Valide \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Pendant la coupure, chaque côté construit sa propre chaîne. À la reconnexion, une seule est conservée : celle qui représente le plus de travail. Les 5~blocs créés par l'université sont alors abandonnés, et le diplôme qu'ils contenaient retourne en attente avant d'être inscrit dans un nouveau bloc. C'est ce qu'on appelle une \emph{réorganisation}.
+
+La majorité ne gagne pas toujours : lors d'un essai en PoW, le nœud isolé a eu de la chance, et ce sont les deux autres nœuds qui ont perdu 7~blocs. Dans tous nos essais, aucun diplôme ni aucune révocation n'a finalement été perdu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{production.png}
+\caption{Création des blocs selon le nombre de nœuds en marche}
+\label{fig:production}
+\end{figure}
+
+La figure~\ref{fig:production} montre la différence entre les deux mécanismes. En PoA, deux nœuds sur trois suffisent pour garder le même rythme. Un nœud seul ne peut pas continuer, car il n'a pas le droit de signer deux blocs de suite. En PoW, un seul nœud suffit, mais le rythme baisse. Le réseau PoW était globalement plus lent ici que dans la partie~\ref{sec:consensus}, car le processeur tournait au ralenti : seule son évolution est à retenir.
+
+Nous en tirons trois enseignements :
+\begin{itemize}
+\item \textbf{Attendre quelques blocs} avant de considérer un diplôme comme définitivement émis.
+\item \textbf{Prévenir le recruteur} si son nœud est isolé. Nous avons ajouté cet avertissement après ces tests.
+\item \textbf{Préférer la PoA} : en cas de problème grave, elle s'arrête au lieu de laisser deux registres se contredire.
+\end{itemize}
+
+% ------------------------------------------------------------- Threats
+\chapitre{Analyse des menaces}
+
+\subsection{La méthode STRIDE}
+
+STRIDE classe les menaces en six catégories~\cite{stride} : usurpation d'identité (\textbf{S}), falsification (\textbf{T}), répudiation (\textbf{R}), divulgation d'information (\textbf{I}), déni de service (\textbf{D}) et élévation de privilèges (\textbf{E}). Le tableau~\ref{tab:stride} présente les huit menaces citées par le sujet, puis quatre que nous avons ajoutées.
+
+{\footnotesize\setstretch{1.0}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{@{}L{2.25cm}L{0.95cm}L{2.95cm}L{4.15cm}L{3.75cm}@{}}
+\caption{Analyse STRIDE du système}\label{tab:stride}\\
+\toprule
+\textbf{Menace} & \textbf{Type} & \textbf{Conséquences} & \textbf{Protections existantes} & \textbf{Améliorations possibles} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Menace} & \textbf{Type} & \textbf{Conséquences} & \textbf{Protections existantes} & \textbf{Améliorations possibles} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1. Diplôme falsifié & S, T & Une personne sans diplôme est recrutée & Empreinte absente du registre. Faux contrat refusé, même avec une preuve cohérente & Publier l'adresse du contrat sur le site officiel du ministère \\ \addlinespace
+2. PDF modifié & T & Une note ou un nom est changé & Le moindre changement modifie l'empreinte & Signer aussi le PDF. Conseiller au diplômé de garder l'original \\ \addlinespace
+3. Vol de la clé de l'université & S, E & Le voleur émet et révoque au nom de l'université & Clé chiffrée, protégée par un mot de passe. Le ministère peut retirer le compte volé & Conserver la clé dans un boîtier sécurisé. Exiger deux signatures \\ \addlinespace
+4. Émission frauduleuse & S, E & Un faux diplôme devient valide & Seule l'université peut émettre. Chaque émission laisse une trace & Comptes personnels. Validation par une seconde personne \\ \addlinespace
+5. Révocation non autorisée & T, D, E & Un étudiant perd un diplôme valide & Seule l'université peut révoquer. Compte, date et motif enregistrés & Délai d'annulation. Prévenir le diplômé \\ \addlinespace
+6. Nœud indisponible & D & Émission ou vérification impossible & Une copie du registre sur chaque nœud. La page n'affiche jamais \og invalide \fg{} en cas de panne & Nœuds sur des sites séparés. Cinq signataires au lieu de trois \\ \addlinespace
+7. Problème de synchronisation & T, D & Réponse dépassée, par exemple un diplôme révoqué affiché comme valide & Avertissement si le nœud est isolé. Accord retrouvé en 1 s environ après la reconnexion & Attendre plusieurs blocs. Comparer les réponses de deux nœuds \\ \addlinespace
+8. Accès non autorisé aux données ou aux interfaces RPC & I, T, E & Registre lu, ou nœud détourné & Interfaces accessibles uniquement depuis la machine. Commandes sensibles désactivées. Aucune donnée personnelle & N'accepter que des nœuds connus. Ajouter un pare-feu \\ \midrule
+9. Contrôle de la majorité & T, D & Blocs récents réécrits, révocation bloquée & En PoA, seuls les trois signataires créent des blocs. Aucune protection en PoW & Choisir la PoA, avec davantage d'organisations \\ \addlinespace
+10. Vol de la clé du ministère & E & Le voleur autorise une fausse université & Compte toujours verrouillé, utilisé rarement & Clé conservée hors ligne. Plusieurs signatures \\ \addlinespace
+11. Émission niée & R & L'université nie avoir émis un diplôme & Chaque opération est signée et datée & Identifier aussi l'employé, pas seulement le compte \\ \addlinespace
+12. Informations déduites du registre & I & Le motif d'une révocation est visible par toute personne ayant le PDF & Seules des empreintes sont inscrites. Motifs choisis dans une liste fixe & Remplacer le motif par un code neutre \\
+\end{longtable}}
+
+\needspace{20\baselineskip}
+\subsection{Les attaques essayées}
+
+Pour ne pas nous contenter d'affirmations, nous avons attaqué notre propre système sur des copies temporaires des réseaux.
+
+\begin{table}[H]
+\centering\small
+\caption{Résultat des attaques}
+\begin{tabular}{@{}L{9cm}L{5.5cm}@{}}
+\toprule
+\textbf{Attaque} & \textbf{Résultat} \\
+\midrule
+Faux contrat accompagné d'une preuve cohérente & Bloquée \\
+Émission par un compte non autorisé & Bloquée \\
+Émission lancée depuis un autre site web & Bloquée \\
+Émission avec une clé volée, après retrait du compte & Bloquée \\
+Création de blocs par un nœud étranger & Bloquée en PoA, \textbf{réussie en PoW} \\
+Lecture du registre par un nœud étranger & \textbf{Réussie} \\
+Émission par un autre programme de l'ordinateur de l'université & \textbf{Réussie} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La différence entre les deux réseaux est nette. En PoW, n'importe quel ordinateur qui rejoint le réseau peut créer des blocs : notre nœud étranger en a créé 3 sur 6. En PoA, il a été refusé, car il ne figure pas dans la liste des signataires.
+
+\textbf{Réponse à la quatrième question.} Le système résiste à l'arrêt d'un nœud et aux fraudes les plus courantes. Les attaques qui réussissent demandent un accès au réseau ou à l'ordinateur de l'université. Elles devront être traitées avant une utilisation réelle.
+
+% -------------------------------------------------- Limits, improvements
+\chapitre{Limites et perspectives}
+
+\subsection{Les limites}
+
+\textbf{Limites du prototype}
+\begin{itemize}
+\item \textbf{Une promotion frauduleuse ne peut pas être annulée d'un coup.} Après le vol d'une clé, le ministère retire le compte, mais les diplômes déjà émis restent valides. Pour une promotion, le contrat ne connaît que la racine : seul le voleur possède les preuves nécessaires pour révoquer chaque diplôme.
+\item \textbf{L'application de délivrance n'a pas de mot de passe.} Quand elle est ouverte, tout utilisateur ou programme de cet ordinateur peut émettre un diplôme.
+\item \textbf{Le réseau n'est pas fermé.} Un nœud inconnu peut le rejoindre s'il connaît l'adresse de l'un des nôtres et le bloc de départ.
+\item \textbf{Le mot de passe de la clé est enregistré à côté d'elle,} ce qui est pratique pour un prototype, mais pas acceptable en production.
+\end{itemize}
+
+\textbf{Limites de l'étude}
+\begin{itemize}
+\item Les trois nœuds fonctionnent sur un seul ordinateur. Les délais d'un vrai réseau ne sont donc pas mesurés.
+\item Les pannes ont été répétées trois fois : ces essais montrent ce qui peut arriver, mais pas à quelle fréquence.
+\item La difficulté de la PoW est très faible. Elle convient aux mesures, mais ne protège pas contre un attaquant.
+\end{itemize}
+
+\subsection{Les améliorations proposées}
+
+\begin{table}[H]
+\centering\small
+\caption{Améliorations, par ordre de priorité}
+\begin{tabular}{@{}L{0.5cm}L{6.6cm}L{7.4cm}@{}}
+\toprule
+ & \textbf{Amélioration} & \textbf{Apport} \\
+\midrule
+1 & Ajouter au contrat la révocation d'une promotion entière & Annuler en une opération une promotion frauduleuse \\
+2 & Protéger l'application par des comptes personnels et une double validation & Empêcher une émission par une seule personne, et savoir qui a émis \\
+3 & N'accepter que les nœuds connus & Fermer le réseau aux inconnus \\
+4 & Conserver les clés dans un boîtier sécurisé & Rendre le vol d'une clé beaucoup plus difficile \\
+5 & Passer à cinq signataires, sur des sites séparés & Supporter deux pannes au lieu d'une \\
+6 & Étudier un consensus à validation définitive, comme QBFT utilisé par EBSI & Éviter qu'un bloc récent soit remplacé \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------- Conclusion
+\chapitre{Conclusion}
+
+Ce projet devait déterminer si une blockchain privée peut garantir l'intégrité et l'authenticité des diplômes. Notre prototype montre que \textbf{la solution est faisable}. Il répond aux quatre questions posées au départ :
+\begin{enumerate}
+\item \textbf{Détection des fraudes.} Un diplôme modifié, révoqué ou jamais émis est toujours reconnu dans nos tests, sur les deux réseaux.
+\item \textbf{Consensus.} La preuve d'autorité convient mieux : blocs réguliers, confirmation plus rapide, calcul presque nul et nœuds étrangers refusés.
+\item \textbf{Coût.} Émettre une promotion entière coûte le même prix quel que soit le nombre de diplômés, soit 51~fois moins que 100~émissions individuelles.
+\item \textbf{Pannes et attaques.} Le réseau supporte la perte d'un nœud sans perdre de diplôme. Un nœud isolé peut toutefois donner une réponse dépassée, ce que la page signale désormais.
+\end{enumerate}
+
+Nous recommandons donc un réseau en preuve d'autorité, avec une émission par promotion et un ministère qui autorise les universités.
+
+Le prototype n'est pas prêt pour une utilisation réelle. Les priorités sont de pouvoir révoquer une promotion entière, de protéger l'application de délivrance et de fermer le réseau aux nœuds inconnus. Un essai avec plusieurs universités, sur des sites séparés, serait ensuite l'étape suivante.
 
 % ----------------------------------------------------------- Bibliography
 \newpage
@@ -495,6 +752,7 @@ Nous avons ensuite joué les huit scénarios du sujet avec de vrais nœuds. Les 
 \bibitem{ebsitrust} Commission européenne, «~EBSI Verifiable Credentials, Chapter 5: Issuer Trust Model~». \href{https://ec.europa.eu/digital-building-blocks/sites/download/attachments/600343491/Chapter\%205\%20-\%20Issuer\%20Trust\%20Model\%20\%20.pdf?api=v2}{ec.europa.eu, document PDF (lien)}
 \bibitem{besu} LF Decentralized Trust, «~How Besu Helps Governments Meet Citizen Needs While Rebuilding Credibility~». \href{https://www.lfdecentralizedtrust.org/case-studies/establishing-a-new-foundation-for-trust-how-besu-helps-governments-meet-citizen-needs-while-rebuilding-credibility}{lfdecentralizedtrust.org, études de cas (lien)}
 \bibitem{clique} P.~Szilágyi, «~EIP-225: Clique proof-of-authority consensus protocol~», \emph{Ethereum Improvement Proposals}. \url{https://eips.ethereum.org/EIPS/eip-225}
+\bibitem{stride} Microsoft, «~Threats~», documentation de \emph{Microsoft Threat Modeling Tool}. \url{https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats}
 \bibitem{eductx} M.~Turkanović, M.~Hölbl, K.~Košič, M.~Heričko et A.~Kamišalić, «~EduCTX: A Blockchain-Based Higher Education Credit Platform~», \emph{IEEE Access}, vol.~6, p.~5112--5127, 2018. \href{https://doi.org/10.1109/ACCESS.2018.2789929}{doi:10.1109/ACCESS.2018.2789929}
 \end{thebibliography}
 \end{document}

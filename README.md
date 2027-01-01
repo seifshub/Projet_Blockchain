@@ -321,6 +321,7 @@ bash network/partition.sh poa join         #    reconnect, the nodes agree again
 ## Documents
 
 - [Project brief](docs/Projet_Blockchain.pdf) (in French)
+- [Feasibility report](docs/report/rapport.pdf) (in French)
 - [Bibliography note](docs/bibliography/note-bibliographique.pdf) on Blockcerts, EBSI and
   scientific work (in French)
 - [Week 1 synchronisation evidence](docs/evidence/week-1/)
