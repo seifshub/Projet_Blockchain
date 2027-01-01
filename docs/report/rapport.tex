@@ -1,7 +1,8 @@
 % Feasibility report. Compile with: latexmk -xelatex rapport.tex
 \documentclass[11pt,a4paper]{article}
 \usepackage{fontspec}
-\setmainfont{Cambria}
+% No joined "fi": Cambria's cannot be searched or copied from the PDF.
+\setmainfont{Cambria}[Ligatures={TeX,NoCommon}]
 \setmonofont{Consolas}[Scale=0.9]
 \usepackage[french]{babel}
 \usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
