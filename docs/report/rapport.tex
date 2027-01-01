@@ -12,6 +12,7 @@
 \usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage[hidelinks]{hyperref}
 \urlstyle{same}
+\graphicspath{{figures/}}
 \hypersetup{pdftitle={Garantir l'intégrité et l'authenticité des diplômes à l'aide d'une blockchain privée},
   pdfauthor={Seifeddine Chouchane, Iyed Mdimegh, Eya Ben Ameur}}
 
@@ -103,19 +104,9 @@ L'étude porte sur un réseau local de trois nœuds. Le déploiement en producti
 % ------------------------------------------------------- State of the art
 \chapitre{État de l'art}
 
-\subsection{Les notions utiles}
-
-\begin{description}[style=nextline,leftmargin=1em,itemsep=4pt]
-\item[Empreinte SHA-256] Résumé de 64 caractères calculé à partir d'un fichier. Il est impossible en pratique de retrouver le fichier à partir de l'empreinte, ou de fabriquer un autre fichier ayant la même empreinte.
-\item[Blockchain] Registre copié sur plusieurs ordinateurs, les \emph{nœuds}. Les opérations, appelées \emph{transactions}, sont regroupées en blocs. Chaque bloc contient l'empreinte du précédent : modifier un ancien bloc se remarque immédiatement.
-\item[Contrat intelligent] Programme enregistré sur la blockchain et exécuté de la même façon par tous les nœuds. C'est lui qui applique les règles du registre, par exemple \og seule l'université peut émettre un diplôme \fg. Chaque opération a un coût, mesuré en \emph{gas}.
-\item[Consensus] Règle qui décide quel nœud crée le prochain bloc. Avec la \textbf{preuve de travail (PoW)}, les nœuds cherchent la solution d'un calcul difficile, et le premier qui la trouve crée le bloc. Avec la \textbf{preuve d'autorité (PoA)}, des nœuds connus et autorisés signent les blocs à tour de rôle.
-\item[Arbre de Merkle] Méthode pour résumer une liste d'empreintes en une seule, la \emph{racine}. On peut ensuite prouver qu'un diplôme fait partie de la liste avec quelques empreintes intermédiaires, sans montrer les autres diplômes.
-\end{description}
-
 \subsection{Les solutions existantes}
 
-\textbf{Blockcerts} est un standard ouvert développé par le MIT Media Lab et la société Learning Machine~\cite{baldi}. L'établissement inscrit sur une blockchain publique une seule racine de Merkle par promotion, donc le coût ne dépend pas du nombre de diplômés~\cite{bcfaq}. En revanche, l'identité de l'émetteur et la liste des diplômes révoqués se trouvent sur des pages web, en dehors de la blockchain~\cite{bcverif}.
+\textbf{Blockcerts} est un standard ouvert développé par le MIT Media Lab et la société Learning Machine~\cite{baldi}. L'établissement inscrit sur une blockchain publique une seule \emph{racine de Merkle} par promotion, c'est-à-dire une empreinte unique qui résume tous les diplômes. Le coût ne dépend donc pas du nombre de diplômés~\cite{bcfaq}. En revanche, l'identité de l'émetteur et la liste des diplômes révoqués se trouvent sur des pages web, en dehors de la blockchain~\cite{bcverif}.
 
 \textbf{EBSI} est l'infrastructure blockchain européenne, dont la vérification des diplômes est un cas d'usage~\cite{ebsiabout}. Elle inscrit surtout de quoi faire confiance aux émetteurs : une organisation, par exemple un ministère, accrédite les universités de son pays~\cite{ebsitrust}. Son réseau est réservé à des organisations connues et utilise un consensus de la famille PoA~\cite{besu}.
 
@@ -128,6 +119,7 @@ L'étude porte sur un réseau local de trois nœuds. Le déploiement en producti
 \item \textbf{De Angelis et al.}~\cite{deangelis} étudient Clique, la preuve d'autorité que nous utilisons. Deux blocs concurrents peuvent apparaître au même moment, donc un bloc récent peut encore être remplacé.
 \end{itemize}
 
+\needspace{26\baselineskip}
 \subsection{Comparaison et enseignements}
 
 \begin{table}[H]
@@ -286,8 +278,6 @@ Applications & JavaScript, ethers.js 6.18.0 & Un seul langage pour les pages web
 \end{tabular}
 \end{table}
 
-\textbf{Pourquoi JavaScript plutôt que Python ?} L'empreinte est calculée directement dans le navigateur, ce qui évite d'envoyer le PDF à un serveur. JavaScript est le langage du navigateur, et le même code sert ensuite aux tests. Avec Python, il aurait fallu écrire deux fois les calculs les plus délicats.
-
 \subsection{Les deux réseaux}
 
 Pour comparer les deux consensus, nous avons construit deux réseaux identiques, à l'exception de la création des blocs.
@@ -311,6 +301,7 @@ La difficulté de la PoW a été choisie pour obtenir un rythme proche de celui 
 
 Les trois nœuds partent du même bloc de départ, appelé \emph{genesis}. Leur découverte automatique est désactivée : chacun connaît à l'avance l'adresse des deux autres.
 
+\needspace{14\baselineskip}
 \subsection{Les décisions importantes}
 
 \begin{itemize}
@@ -319,6 +310,177 @@ Les trois nœuds partent du même bloc de départ, appelé \emph{genesis}. Leur 
 \item \textbf{Une preuve jamais crue sur parole.} L'empreinte est toujours recalculée à partir du PDF. L'adresse du registre officiel est connue de la page de vérification, et n'est jamais lue dans le fichier du candidat. Sinon, un fraudeur pourrait créer son propre registre et y inscrire son faux diplôme.
 \item \textbf{Une vérification gratuite.} Vérifier est une simple lecture, sans compte ni transaction.
 \end{itemize}
+
+% ------------------------------------------------------- Implementation
+\chapitre{Conception et implémentation}
+
+\subsection{La mise en place du réseau}
+
+Chaque réseau s'installe avec un seul script. Il crée les comptes des trois nœuds, leur donne le même bloc de départ et indique à chacun l'adresse des deux autres. Une commande de contrôle vérifie ensuite que tout fonctionne (figure~\ref{fig:sync}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{synchronisation.png}
+\caption{Contrôle du réseau PoA : chaque nœud est relié aux deux autres et possède le même bloc 82}
+\label{fig:sync}
+\end{figure}
+
+Un nœud peut avoir un bloc d'avance pendant un court instant, comme ici le bloc 83. L'important est que l'empreinte d'un même bloc soit identique partout : les trois nœuds partagent bien le même registre. Le même contrôle réussit sur le réseau PoW.
+
+\needspace{18\baselineskip}
+\subsection{Le contrat}
+
+Le contrat, nommé \texttt{CertificateRegistry}, est le cœur du système. Il conserve les empreintes, les promotions et les révocations, et applique les mêmes règles à tout le monde.
+
+\begin{table}[H]
+\centering\small
+\caption{Opérations du contrat}
+\begin{tabular}{@{}L{4.1cm}L{2.5cm}L{8cm}@{}}
+\toprule
+\textbf{Opération} & \textbf{Qui ?} & \textbf{Règle principale} \\
+\midrule
+Émettre un diplôme & Université & Refusé si le diplôme existe déjà ou a été révoqué \\
+Émettre une promotion & Université & Refusé si cette promotion existe déjà \\
+Révoquer un diplôme & Université & Un motif est obligatoire, et la révocation est définitive \\
+Gérer les autorisations & Ministère & Ajouter ou retirer une université \\
+Vérifier un diplôme & Tout le monde & Simple lecture, sans coût \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Deux principes ont guidé sa conception :
+\begin{itemize}
+\item \textbf{Tout laisse une trace.} Chaque émission et chaque révocation produit un \emph{événement}, qui indique le compte utilisé. L'historique complet peut être relu à tout moment.
+\item \textbf{On révoque un diplôme, jamais une promotion.} Si un diplôme émis avec sa promotion est révoqué, ceux des autres étudiants restent valides.
+\end{itemize}
+
+\subsection{L'émission d'une promotion}
+
+Émettre cent diplômes un par un demande cent transactions. Avec un \emph{arbre de Merkle}, une seule suffit. Les empreintes sont combinées deux par deux jusqu'à n'en garder qu'une, la racine (figure~\ref{fig:merkle}). Seule cette racine est inscrite sur la blockchain.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  n/.style={draw=navy,fill=white,rounded corners=2pt,minimum height=0.8cm,minimum width=2.2cm,align=center},
+  root/.style={n,fill=pale,line width=1pt,minimum width=2.6cm},
+  need/.style={n,draw=orange,line width=1.3pt},
+  e/.style={navy,line width=0.8pt}]
+\node[root] (r) at (4.8,4.2) {\textbf{Racine}};
+\node[n] (a) at (1.6,2.8) {Empreinte 1--2};
+\node[need] (b) at (8,2.8) {Empreinte 3--4};
+\foreach \i/\x/\s in {1/0/n,2/3.2/need,3/6.4/n,4/9.6/n} {
+  \node[\s] (e\i) at (\x,1.4) {Empreinte \i};
+  \node[text=soft] (d\i) at (\x,0.35) {Diplôme \i};
+  \draw[soft,-{Latex[length=1.6mm]}] (d\i) -- (e\i);}
+\draw[e] (e1) -- (a) -- (r) -- (b) -- (e3);
+\draw[e] (e2) -- (a);
+\draw[e] (e4) -- (b);
+\end{tikzpicture}
+\caption{Arbre de Merkle de quatre diplômes. En orange, la preuve du diplôme 1}
+\label{fig:merkle}
+\end{figure}
+
+Pour prouver que le diplôme 1 fait partie de la promotion, il suffit de fournir les deux empreintes en orange. Le recruteur peut alors recalculer la racine et la comparer à celle du registre. La preuve reste courte même pour une grande promotion : 10 empreintes suffisent pour 1\,000 diplômes.
+
+Chaque diplômé reçoit sa preuve dans un petit fichier JSON. Ce fichier contient le numéro du lot, l'empreinte du diplôme, la preuve, la racine, l'adresse du contrat et l'identifiant du réseau. Il ne contient aucune donnée personnelle.
+
+\textbf{Convention de construction.} L'application et le contrat doivent construire l'arbre exactement de la même façon, sinon toutes les preuves seraient refusées. Nous suivons la convention d'OpenZeppelin : chaque feuille est l'empreinte SHA-256 du diplôme, hachée deux fois avec Keccak-256, et les deux éléments d'une paire sont toujours rangés par ordre croissant. Des tests vérifient que les deux côtés obtiennent la même racine.
+
+\subsection{L'application de délivrance}
+
+L'université utilise une page web qui fonctionne sur son propre ordinateur. Elle procède en quatre étapes :
+\begin{enumerate}
+\item choisir les diplômes au format PDF ; leurs empreintes sont calculées aussitôt ;
+\item choisir une émission par promotion ou un par un ;
+\item envoyer l'opération sur la blockchain ;
+\item remettre à chaque diplômé son PDF et son fichier de preuve.
+\end{enumerate}
+
+Les PDF ne quittent pas le navigateur. L'application indique aussi les diplômes déjà émis, pour éviter les erreurs. La même page permet de révoquer un diplôme (figure~\ref{fig:delivrance}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.62\textheight]{delivrance-promotion.png}
+\caption{Émission d'une promotion de dix diplômes : une seule transaction et dix fichiers de preuve}
+\label{fig:delivrance}
+\end{figure}
+
+\needspace{24\baselineskip}
+\subsection{La page de vérification}
+
+Le recruteur choisit le PDF reçu, ajoute le fichier de preuve si le diplôme a été émis avec sa promotion, puis lance la vérification (figure~\ref{fig:verification}). La page interroge directement le nœud Vérificateur, sans compte et sans transaction.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{verification-valide.png}
+\caption{Vérification d'un diplôme valide}
+\label{fig:verification}
+\end{figure}
+
+La page avertit le recruteur lorsque son nœud est coupé des autres, ou n'a reçu aucun bloc depuis plus de deux minutes. Dans ces cas, une révocation récente pourrait manquer. Cet avertissement a été ajouté à la suite de nos tests de résilience.
+
+% ------------------------------------------------------ Functional tests
+\chapitre{Tests fonctionnels}
+
+\subsection{Les tests automatiques}
+
+Nous avons écrit 41 tests automatiques : 24 pour le contrat et 17 pour l'application. Ils s'exécutent sur un réseau simulé, et tous réussissent. Le tableau~\ref{tab:cas} présente les huit cas demandés par le sujet.
+
+\begin{table}[H]
+\centering\small
+\caption{Les huit cas principaux, tous réussis}
+\label{tab:cas}
+\begin{tabular}{@{}L{0.5cm}L{7cm}L{7cm}@{}}
+\toprule
+ & \textbf{Cas testé} & \textbf{Résultat obtenu} \\
+\midrule
+1 & Émission d'un diplôme & Enregistré \\
+2 & Seconde émission du même diplôme & Refusée \\
+3 & Émission par un compte non autorisé & Refusée \\
+4 & Vérification d'un diplôme & Valide \\
+5 & Révocation d'un diplôme & Enregistrée avec son motif \\
+6 & Vérification d'un diplôme révoqué & Révoqué \\
+7 & Preuve de Merkle correcte & Valide \\
+8 & Preuve de Merkle incorrecte & Refusée \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les autres tests portent surtout sur les tentatives de fraude : un faux contrat accompagné d'une preuve cohérente, un fichier de preuve modifié, ou un diplôme révoqué que l'on essaie d'émettre à nouveau. Toutes sont rejetées.
+
+\needspace{20\baselineskip}
+\subsection{Les scénarios de validation}
+
+Nous avons ensuite joué les huit scénarios du sujet avec de vrais nœuds. Les scénarios 1 à 6 utilisent les deux pages web, sauf le quatrième, lancé par un script. Les scénarios 7 et 8 sont détaillés dans le chapitre suivant.
+
+\begin{table}[H]
+\centering\small
+\caption{Scénarios de validation, avec le même résultat en PoW et en PoA}
+\begin{tabular}{@{}L{0.5cm}L{7.3cm}L{6.7cm}@{}}
+\toprule
+ & \textbf{Scénario} & \textbf{Résultat obtenu} \\
+\midrule
+1 & Un diplôme émis par l'université est vérifié & Valide \\
+2 & Un octet est ajouté au PDF & Inconnu ou invalide \\
+3 & Un diplôme est révoqué & Révoqué, avec son motif \\
+4 & Le ministère essaie d'émettre un diplôme & Transaction refusée \\
+5 & Un diplôme émis avec sa promotion est vérifié & Valide, avec son fichier de preuve \\
+6 & Un caractère de la preuve est modifié & Inconnu ou invalide \\
+7 & Un nœud est arrêté, puis redémarré & Il retrouve tout le registre \\
+8 & Le réseau est coupé en deux, puis rétabli & Les nœuds se remettent d'accord \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{reponse-revoque.png}\\[6pt]
+\includegraphics[width=0.82\textwidth]{reponse-inconnu.png}
+\caption{Réponses affichées pour les scénarios 3 (diplôme révoqué) et 6 (preuve modifiée)}
+\end{figure}
+
+\textbf{Réponse à la première question.} La solution distingue correctement un diplôme valide, modifié, révoqué ou jamais émis, sur les deux réseaux. Une limite demeure : elle prouve que l'université a émis le diplôme, pas que l'étudiant l'a mérité.
 
 % ----------------------------------------------------------- Bibliography
 \newpage
